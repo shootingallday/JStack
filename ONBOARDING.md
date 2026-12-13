@@ -34,6 +34,10 @@ If the user doesn't know yet, preview the core without a draft. Offer the [read-
 
 ## 3. Recommend one setup
 
+Preview what you can without settling open choices. A reply covers only the options it addresses. A skipped option is never approval. Ask again only if the answer still affects the result or permission to proceed.
+
+When recommending tools, look for [steps the project could do without](skills/jstack-project-context/SKILL.md#make-the-work-easier), not just missing capabilities.
+
 Recommend this project only, plain explanations and initiative on routine local steps. Honor “ask before edits” with `--pace confirm`, and “keep it short” with `--style brief`. Defaults are `--pace proceed --style explain`. Reuse existing preferences without flags. Preview any further edits to the private profile separately; it affects all enabled projects for this user on this machine.
 
 Only propose project files for an agreed direction. Reuse any existing brief. For a new brief or project skill, show the actual text, including the skill's trigger and actions. Explain that these files are visible to Git and remain after uninstall. Use only project-safe material. Keep personal context in conversation or the private profile, and secrets out of both. If sharing is inappropriate, skip the draft and continue in the thread.

@@ -16,8 +16,18 @@ sentence. For a visual:
 | Does the fix help? | Matched captures or a before/after plot | Same inputs, viewport, scale and starting state. |
 | When would the answer change? | Adjustable assumptions with a visible break-even point | Test both ends and the switch point independently. |
 
-Lead with a useful initial view. Put names, units and time ranges next to the
-values. Start magnitude bars at zero. Mark missing observations as missing.
+T3 shows inline visuals before the written reply. Read each one without
+the surrounding text. Can the reader tell what it shows, why it matters
+and what choice it informs? For example, “Friday orders exceed packing
+capacity” explains more than “Weekly totals.” Keep unrelated findings in
+separate views or plain text.
+
+Show the main result without a click, hover or adjustment. Add controls
+when exploring an assumption or comparing cases teaches the reader more
+than a static view. Keep the starting assumptions visible.
+
+Put names, units and time ranges next to the values. Start magnitude bars
+at zero. Mark missing observations as missing.
 Separate real measurements from forecasts and sample values, and say where
 the data came from. Never pass off a mockup as a working product.
 
