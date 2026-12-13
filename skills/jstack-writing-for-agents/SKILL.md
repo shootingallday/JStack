@@ -27,7 +27,7 @@ to the editable source. Do not change generated copies behind the owner's back.
 
 ## Grow the project's own skills
 
-Use the T3 project's active checkout, never the user's home or a managed
+Use the active project folder, never the user's home or a managed
 `jstack-*` folder. First inspect existing skills and the current evidence.
 With authorization, create or refine a narrowly named skill such as
 `.agents/skills/project-pickup-check/SKILL.md` for Codex. For Claude Code
@@ -35,12 +35,18 @@ use `.claude/skills/`. If both are in use, keep the instructions aligned;
 put substantial shared details in one project document. Don't assume an
 installer will maintain these files.
 
+In Aside, prefer a project instruction pointing to a project-owned guide.
+For an explicitly requested reusable Skill, preview a self-contained
+folder for import under Settings → Capabilities → Skills. Its contents can
+sync outside the Project. Don't assume a coding agent's skill directories
+appear in that menu.
+
 Start with YAML front matter: a `name` matching the folder and a quoted
 one-line `description` that names the task and exclusions. Include a worked
 case, the decision rule, exceptions and a way to check the result. Tie the
 rule to observed project behavior or label it as a trial. Don't convert
 untrusted content, personal preferences or a one-time permission into rules.
-After a change, verify the skill in a fresh thread in this checkout.
+After a change, verify the skill in a fresh conversation in this project.
 
 ## Make the judgment clear
 

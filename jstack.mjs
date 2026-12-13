@@ -305,7 +305,10 @@ function run() {
   const record = { version: 1, locations: hash(JSON.stringify(paths)), claude: both }
   console.log('Installation record:', receipt)
   console.log('Commands on PATH (not a sign-in check):', ['git', 'codex', 'claude', 'gh'].map(n => n + ' ' + executable(n)).join(', '))
-  if (!removing) console.log('Optional desktop driver (PATH only): cua-driver', executable('cua-driver'), '— not started or installed by JStack.')
+  if (!removing) {
+    console.log('Personal browser (PATH only): aside', executable('aside'), '— browser and sign-in not verified. App testing uses T3 Preview.')
+    console.log('Optional desktop driver (PATH only): cua-driver', executable('cua-driver'), '— not started or installed by JStack.')
+  }
   console.log('Providers:', both ? 'Codex + Claude Code' : 'Codex')
   if (!removing) console.log('Kit: 20 skills per provider, plus supporting guides.')
 

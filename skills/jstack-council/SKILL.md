@@ -9,7 +9,7 @@ Independence comes from a fresh investigation. A separate Codex session can revi
 
 ## Arrange the review
 
-Check what T3 Code can run in this environment and what the user allows. Start with one fresh reviewer. If requested or valuable for distinct risks, use several with separate briefs and no access to each other's first verdict. Claude is an option if connected, not a prerequisite. Honor any restriction on models or where code may be sent.
+Check what this host can run and what the user allows. Start with one fresh reviewer. If requested or valuable for distinct risks, use several with separate briefs and no access to each other's first verdict. A new Task is independent only if it doesn't inherit the builder's discussion or verdict. Honor any restriction on models or where code may be sent.
 
 Use a new review task without inherited conversation where available. Include the goal, acceptance examples, constraints, exact revision or working changes, comparison base and how to run checks safely. A new checkout may omit uncommitted changes; confirm the reviewer sees the right files. Leave out the builder's preferred verdict. For a design, supply the decision and competing options instead of a diff.
 

@@ -1,6 +1,6 @@
 # From an ambition to a first test
 
-Use these as worked examples, not a menu. In the T3 thread, show something
+Use these as worked examples, not a menu. In the conversation, show something
 the user can judge now and identify the next decision. Label invented inputs
 as examples. If a source or tool is unavailable, say what remains unverified.
 Planning a test does not authorize publishing, contacting people or using live data.

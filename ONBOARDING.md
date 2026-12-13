@@ -1,4 +1,8 @@
-# Onboard a project in T3 Code
+# Choose the right setup
+
+Identify the active host from the task and available tools, not the model name, an installed browser or a file in the project. In an Aside Task, follow [Aside setup](ASIDE.md) **instead of** the installer below. In T3 Code, keep the T3 setup. Using Aside for personal tasks doesn't require importing a skill into Aside. If the target is unclear, ask which workspace should get JStack before changing anything.
+
+## T3 Code
 
 Work in the T3 thread where the user asked. For a requested split, follow [one conversation per project](skills/jstack-setup/SKILL.md#one-conversation-per-project). Don't turn a question, ordinary task or [maintenance request](MANAGE.md) into onboarding. For just getting a checkout running, use [Setup](skills/jstack-setup/SKILL.md) without an install or review. If JStack is already installed and the user wants to understand the project, give the review in step 2 without repeating installation.
 
@@ -11,6 +15,8 @@ Use a trusted copy of the requested JStack version outside the destination. Fetc
 Check Windows, macOS or Linux on the **agent host** and Node.js 22.16+. Use a trusted existing runtime or explain what's missing before proposing a system change. Read the active project and user instructions privately, including overrides, generated files, skills and existing project notes. Check T3's available providers and tools, not just shell commands. Start with Codex; offer Claude Code only when connected or requested. See [T3 tools](skills/jstack-setup/references/tools.md).
 
 If this is another checkout with shared JStack instructions and skills, verify them instead of reinstalling. For machine-local preferences alone, preview `node jstack.mjs profile`. A project upgrade belongs in its original installation or the team's normal change process.
+
+For shopping, bookings or signed-in tasks from T3, check [Aside readiness](ASIDE.md#use-aside-from-a-coding-agent). The installer only reports whether the CLI is on PATH. If it's missing, explain how to enable it when needed. Don't start a browser, inspect accounts or install another skill during setup. Keep other work moving. A customized `jstack-browser` may retain older routing; compare any skipped files before claiming the new behavior is active.
 
 ## 2. Meet the project where it is
 

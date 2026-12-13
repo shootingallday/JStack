@@ -13,6 +13,8 @@ unrelated apps, shared services or the agent host.
 
 1. Prevent new runs. Check queued work, automatic restarts, schedules and
    pull request watches tied to the task. Suspend only the matching triggers.
+   In Aside, check linked Routines separately from the current run. Pause
+   only those in scope and verify their status. Don't delete the Task.
    Record what will need restoring. Don't let a late result restart a pause.
 2. Stop workers through their owner. In T3 Code, use `task_cancel` with the
    delegate's task ID when available. For a separate top-level thread in
@@ -33,7 +35,7 @@ publishing a branch or rolling back a completed action.
 
 Resume a pause only on the user's signal or the condition they specified.
 Cancellation ends the assignment. If asked to move, give the destination one
-owner and confirm the source has stopped. Use T3's thread handoff if available,
+owner and confirm the source has stopped. In T3, use thread handoff if available,
 including the checkpoint. Follow its instructions for ending the source turn.
 A proposed transfer is not confirmation that work resumed.
 

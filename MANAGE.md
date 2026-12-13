@@ -1,5 +1,7 @@
 # Managing an installation
 
+For a native Aside Project or imported skill, use [Aside maintenance](ASIDE.md#update-or-remove). The commands below manage coding-agent files, not Aside's settings.
+
 In T3 Code on Windows, macOS or Linux, use a trusted JStack copy and Node.js 22.16 or newer. Run these commands from the kit on the machine hosting the agent, not the destination folder. Replace `PATH` with the actual project folder. The installer uses only Node's built-in modules. It doesn't fetch code, run hooks, change provider settings, stage files or sign you in.
 
 | Goal | Preview |

@@ -1,25 +1,26 @@
 ---
 name: jstack-computer-use
-description: "Use in T3 Code for native desktop apps, system settings, file dialogs and requests to set up or use Cua Driver. Not for websites, mobile simulators or writing code for an app."
+description: "Use for native desktop apps, system settings, file dialogs and requests to set up or use Cua Driver. Not for websites, mobile simulators or writing code for an app."
 ---
 
 # Control a desktop without interrupting work
 
-## Choose the right T3 surface
+## Choose the right tool
 
-- For a website, use [T3 Preview](../jstack-browser/SKILL.md). A native
+- For a website, use the [browser](../jstack-browser/SKILL.md). A native
   file picker may need desktop access; the rest of the site does not.
-- For an iOS Simulator or Android Emulator, use T3's Device panel and
+- In T3, for an iOS Simulator or Android Emulator, use T3's Device panel and
   device tools. Don't drive the simulator window with a desktop tool.
 - For a native app, prefer a supported command, export or API. Editing
   a script for a game doesn't require control of the game editor.
-  If the task depends on the editor's actual UI, check whether T3 has
-  access to [Cua Driver](references/cua.md). It's optional.
+  If the task depends on the actual UI, in Aside use only enabled Computer
+  Use with permission for the specific app, never a scheduled Routine.
+  In T3, check for [Cua Driver](references/cua.md). It's optional.
 
 Identify the app, profile and setting that actually control the outcome.
 For example, a new editor theme might apply to this workspace, one account
 or every project. Read the current value and pick the narrowest matching scope.
-Confirm that T3 is running the task on the machine with the intended desktop.
+Confirm the task is running on the machine with the intended desktop.
 
 ## Before taking focus
 

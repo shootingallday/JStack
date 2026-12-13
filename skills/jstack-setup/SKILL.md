@@ -7,7 +7,7 @@ description: "Set up or onboard a project, split onboarding across projects, che
 
 Confirm the intended outcome before choosing dependencies. For a new
 ambition, start with [discovery](../jstack-discovery/SKILL.md). In the
-current T3 environment use [the capability check](references/tools.md).
+current host use [the capability check](references/tools.md).
 Prove one real action. For a creative project that could be an original
 shot list and a timing check, not a software repository. Use the development
 steps below only when applicable.
@@ -53,7 +53,7 @@ open if it still owes a comparison, a decision or follow-up work.
 
 ## Prepare the local environment
 
-- Reuse the current T3 project if it points to the right checkout. Work on
+- Reuse the current project if it points to the right folder. Work on
   this computer unless another target matters to the request.
 - Make the project easy to recognize. Reuse its own logo for a new T3
   project, or when asked to replace a placeholder. Check it at sidebar size
@@ -64,8 +64,8 @@ open if it still owes a comparison, a decision or follow-up work.
 - Use sample configuration with dummy values and a disposable data store.
   Verify that local credentials and captured output stay out of version
   control. Never replace a working configuration with the sample.
-- If a tool connection (MCP) is needed, check T3's existing servers first.
-  With approval, register the smallest useful scope through T3 and verify a
+- If a tool connection (MCP) is needed, check the host's existing servers first.
+  With approval, register the smallest useful scope through the host and verify a
   harmless read from the intended agent. Leave provider settings alone.
 
 ## Prove and document the path

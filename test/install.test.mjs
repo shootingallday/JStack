@@ -185,13 +185,19 @@ test('adoption cannot claim changed or missing files, even after preview', t => 
   assert.deepEqual(readdirSync(second.home), [])
 })
 
-test('tool inventory reports Cua Driver without invoking the command', t => {
+test('setup detects Aside and Cua Driver without running them or claiming account access', t => {
   const { kit, preview, project } = fixture(t)
-  assert.match(preview('install', ...local), /cua-driver not found/)
-  const driver = join(kit, process.platform === 'win32' ? 'cua-driver.cmd' : 'cua-driver')
-  write(driver, process.platform === 'win32' ? 'echo ran > ran' : '#!/bin/sh\necho ran > ran')
-  chmodSync(driver, 0o755)
-  assert.match(preview('install', ...local), /cua-driver found/)
+  const before = preview('install', ...local)
+  assert.match(before, /cua-driver not found/)
+  assert.match(before, /aside not found/)
+  for (const name of ['aside', 'cua-driver']) {
+    const command = join(kit, process.platform === 'win32' ? name + '.cmd' : name)
+    write(command, process.platform === 'win32' ? 'echo ran > ran' : '#!/bin/sh\necho ran > ran')
+    chmodSync(command, 0o755)
+  }
+  const after = preview('install', ...local)
+  assert.match(after, /PATH only.*aside found.*not verified/)
+  assert.match(after, /cua-driver found/)
   assert.deepEqual(readdirSync(project), [])
   assert.ok(!existsSync(join(kit, 'ran')))
 })
