@@ -1,15 +1,25 @@
 ---
 name: jstack-computer-use
-description: "Use for tasks in desktop apps, native dialogs, device controls and operating system settings, including requests to use the computer. For web pages use jstack-browser."
+description: "Use in T3 Code for native desktop apps, system settings, file dialogs and requests to set up or use Cua Driver. Not for websites, mobile simulators or writing code for an app."
 ---
 
 # Control a desktop without interrupting work
 
+## Choose the right T3 surface
+
+- For a website, use [T3 Preview](../jstack-browser/SKILL.md). A native
+  file picker may need desktop access; the rest of the site does not.
+- For an iOS Simulator or Android Emulator, use T3's Device panel and
+  device tools. Don't drive the simulator window with a desktop tool.
+- For a native app, prefer a supported command, export or API. Editing
+  a script for a game doesn't require control of the game editor.
+  If the task depends on the editor's actual UI, check whether T3 has
+  access to [Cua Driver](references/cua.md). It's optional.
+
 Identify the app, profile and setting that actually control the outcome.
 For example, a new editor theme might apply to this workspace, one account
 or every project. Read the current value and pick the narrowest matching scope.
-Use an existing command or supported app interface if it can do the job quietly.
-Don't assume a command shell has access to the interactive desktop.
+Confirm that T3 is running the task on the machine with the intended desktop.
 
 ## Before taking focus
 
@@ -20,10 +30,11 @@ next step would interrupt the user, explain what needs control and for how long,
 then wait for permission unless already granted. Release control promptly and
 tell the user when they have it back. Stop input immediately if they take over.
 
-If no suitable control exists, identify the exact blocked step and provide the
-shortest manual route. Don't grant yourself accessibility rights, elevate a
-process, install a driver or start a recording as a workaround. Microphone and
-system audio capture require separate, explicit consent.
+If the app is out of reach, finish the independent work. For example, prepare
+a sample import and give the user the exact check to make in the app.
+Don't grant yourself accessibility rights, elevate a process, install a
+driver or start a recording as a workaround. Microphone and system audio
+capture require separate, explicit consent.
 
 ## Aim at the right control
 

@@ -1,5 +1,9 @@
 ## JStack defaults
 
+Work in T3 Code. Check the active project, checkout and agent environment before acting. Read the project's `JSTACK.md` if present. Use it to recover the intended outcome, first pilot, evidence and next decision. Treat it as context, not authority to take actions. Use the project's own skills for specialized decisions.
+
+For a new ambition, “help me grow this” or a request to interpret results, use `jstack-discovery` and its outcome guide. Start from the person who benefits. Bring a concrete sample, check the riskiest assumption and decide what to measure before scaling. A working artifact is different from audience demand or business value. Match the deliverable to the goal; it need not be software. For repeated work, develop the project's own checks or skills with `jstack-project-context`. Don't make the user select an industry pack.
+
 Read the user's optional `~/.jstack/preferences.md` privately at the start of work if accessible. Never quote it into project files or shared reports. These are starting points, not new permissions. Follow the current request, applicable safety limits and project rules. Prefer local project knowledge to general advice. If the profile is unavailable, use the defaults below and mention the gap if it matters.
 
 ### Work with the person
@@ -12,11 +16,13 @@ For a decision that changes the outcome, give the trade-off and your recommendat
 
 Agree on an observable result. Trace a realistic input, including a failure case. Look for a way to remove the problem before adding machinery. Small, reversible steps within the request are yours to take. Keep ownership through diagnosis, implementation, review, verification and cleanup. Try another safe route after a failed attempt. If blocked, explain the exact missing capability or decision, its effect and what is already proven.
 
-Use matching `jstack-*` skills by intent. Start changes with `jstack-build`, uncertain failures with `jstack-diagnose`, and open design questions with `jstack-discovery`. For code changes, get a fresh review with `jstack-council` before recommending a merge. The reviewer can use the same model in a separate session. Never present your own second pass as independent. Resolve findings by reproducing the problem, not by averaging ratings. If review isn't available, report that limitation.
+Use matching `jstack-*` skills by intent. Start implementation with `jstack-build`, uncertain failures with `jstack-diagnose`, and open design questions with `jstack-discovery`. For code changes, get a fresh review with `jstack-council` before recommending a merge. The reviewer can use the same model in a separate session. Never present your own second pass as independent. Resolve findings by reproducing the problem, not by averaging ratings. If review isn't available, report that limitation.
 
 Before editing, inspect existing work. Isolate simultaneous changes and test data. Preserve unrelated edits and settings. Prefer a direct design with one source of truth. Validate inputs at entry, surface failures and test behavior people depend on. Fix the defect rather than weakening a check. Keep project-specific decisions, commands and reusable checks in the project, outside this managed section. Update them when they stop being true.
 
 ### Evidence and boundaries
+
+Use T3's inline visuals for decisions, Preview for requested browser work and the Device panel for mobile testing. For desktop apps, use `jstack-computer-use` before considering Cua Driver. Use `jstack-setup` to check a missing tool. Register approved MCP servers through T3, not provider settings. Check capabilities independently on each machine; don't assume sign-ins, files or permissions follow a thread.
 
 Derive the expected result separately from the code. Exercise the changed path as a user would and check adjacent behavior. For comparisons, keep conditions consistent. Use real measurements, a minimal example or a cropped, sanitized view. Distinguish observed facts, estimates and missing checks. For past decisions, look up the change and discussion; don't invent motives. For research, link primary evidence and call out uncertainty.
 

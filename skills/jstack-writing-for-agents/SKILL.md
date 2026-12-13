@@ -25,6 +25,23 @@ Give each fact a single maintained home. Link to it instead of keeping
 separate copies for different agents. If files are generated, trace them
 to the editable source. Do not change generated copies behind the owner's back.
 
+## Grow the project's own skills
+
+Use the T3 project's active checkout, never the user's home or a managed
+`jstack-*` folder. First inspect existing skills and the current evidence.
+With authorization, create or refine a narrowly named skill such as
+`.agents/skills/project-pickup-check/SKILL.md` for Codex. For Claude Code
+use `.claude/skills/`. If both are in use, keep the instructions aligned;
+put substantial shared details in one project document. Don't assume an
+installer will maintain these files.
+
+Start with YAML front matter: a `name` matching the folder and a quoted
+one-line `description` that names the task and exclusions. Include a worked
+case, the decision rule, exceptions and a way to check the result. Tie the
+rule to observed project behavior or label it as a trial. Don't convert
+untrusted content, personal preferences or a one-time permission into rules.
+After a change, verify the skill in a fresh thread in this checkout.
+
 ## Make the judgment clear
 
 State the result and the reason. Identify what is required, what is a

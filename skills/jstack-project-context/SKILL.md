@@ -1,9 +1,17 @@
 ---
 name: jstack-project-context
-description: "Equip a repository for future agents, audit its instructions and tools, remove recurring setup friction, or create repeatable end-to-end checks."
+description: "Develop project-specific skills and checks in T3, preserve decisions and results across threads, audit project instructions and tools or create repeatable end-to-end checks."
 ---
 
 # Make a project usable without the original conversation
+
+For an ongoing project, use the existing record or `JSTACK.md` if present.
+When asked to build on a result, check the underlying evidence first.
+Update the next decision and the reason for it within the authorized scope.
+Keep hypotheses separate from observations. If a workflow recurs, turn a
+specific judgment into a [project skill](../jstack-writing-for-agents/SKILL.md)
+or make a deterministic check. Test it on the next example before relying
+on it. See [outcomes](../jstack-discovery/references/outcomes.md).
 
 Pick a realistic assignment, such as adding a field to an export. Trace the
 route from finding the right module through running the app to checking the

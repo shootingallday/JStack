@@ -1,12 +1,16 @@
 ---
 name: jstack-setup
-description: "Start a new software project, get an existing repository running, or repair the local development setup. For example: I just cloned this app. Help me run it."
+description: "Set up a T3 Code project, check available tools and dependencies, onboard another machine or get an existing checkout running on Windows, macOS or Linux."
 ---
 
-# Get to a working first change
+# Get to a working first result
 
-Aim for a concrete result: someone can open the project, make a small edit,
-see the effect and run a check. A dependency install alone proves very little.
+Confirm the intended outcome before choosing dependencies. For a new
+ambition, start with [discovery](../jstack-discovery/SKILL.md). In the
+current T3 environment use [the capability check](references/tools.md).
+Prove one real action. For a creative project that could be an original
+shot list and a timing check, not a software repository. Use the development
+steps below only when applicable.
 
 ## Start with what is there
 

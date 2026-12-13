@@ -44,6 +44,158 @@ function fixture(t) {
 
 const local = ['--project', '.']
 
+function starter() {
+  return JSON.parse(read(join(source, 'START.md')).match(/\x60{3}json\r?\n([\s\S]*?)\x60{3}/)[1])
+}
+
+test('the published starter creates an independent brief and skills, not private preferences', t => {
+  const { project, kit, prefs, apply, preview, run } = fixture(t)
+  const file = join(kit, 'project draft.json')
+  const draft = starter()
+  write(file, JSON.stringify(draft))
+  const args = ['install', ...local, '--claude', '--start', file]
+  const output = preview(...args)
+  const token = output.match(/--apply (\w+)/)[1]
+  assert.deepEqual(readdirSync(project), [])
+  assert.ok(!existsSync(prefs))
+  draft.pilot = 'Late scan → verify with dispatch.'
+  write(file, '\uFEFF' + JSON.stringify(draft))
+  assert.match(run(...args, '--apply', token).stderr, /Plan changed/)
+  assert.deepEqual(readdirSync(project), [])
+  apply(...args)
+  const doc = join(project, 'JSTACK.md')
+  const skills = ['.agents', '.claude'].map(dir => join(project, dir, 'skills', draft.skill.name, 'SKILL.md'))
+  for (const part of [draft.pilot, draft.outcome, draft.evidence, draft.skill.name]) {
+    assert.ok(read(doc).includes(part))
+    assert.ok(!read(prefs).includes(part))
+    assert.ok(!read(join(project, 'AGENTS.md')).includes(part))
+  }
+  assert.equal(read(skills[0]), read(skills[1]))
+  assert.equal(JSON.parse(read(skills[0]).split('\n')[2].slice('description: '.length)), draft.skill.description)
+  assert.ok(read(skills[1]).includes(draft.skill.instructions))
+  appendFileSync(doc, '\nLater observation')
+  appendFileSync(skills[0], '\nNew decision rule')
+  const expected = [doc, ...skills].map(read)
+  appendFileSync(join(kit, 'workflow.md'), '\nUpdate')
+  apply('update', ...local)
+  apply('uninstall', ...local)
+  assert.deepEqual([doc, ...skills].map(read), expected)
+})
+
+test('a project can add a first pilot later without inventing a specialized skill', t => {
+  const { project, kit, apply, run } = fixture(t)
+  apply('install', ...local)
+  const file = join(kit, 'draft.json')
+  const draft = starter()
+  delete draft.skill
+  write(file, JSON.stringify(draft))
+  const args = ['update', ...local, '--start', file]
+  apply(...args)
+  assert.match(run(...args).stderr, /already exists/)
+  apply('uninstall', ...local)
+  assert.deepEqual(readdirSync(project), ['JSTACK.md'])
+  assert.ok(read(join(project, 'JSTACK.md')).includes(draft.pilot))
+})
+
+test('project instructions cannot escape the selected folder or replace an existing skill', t => {
+  const { home, project, kit, run } = fixture(t)
+  const file = join(kit, 'draft.json')
+  const draft = starter()
+  const args = ['install', ...local, '--start', file]
+  assert.match(run('install', '--global', '--start', file).stderr, /requires a project/)
+  write(file, JSON.stringify({ ...draft, secret: 'private content' }))
+  assert.match(run(...args).stderr, /Expected nonempty/)
+  write(file, JSON.stringify({ ...draft, skill: { ...draft.skill, name: 'project-../../other' } }))
+  assert.match(run(...args).stderr, /skill name/)
+  write(file, JSON.stringify(draft))
+  const own = join(project, '.agents', 'skills', draft.skill.name, 'SKILL.md')
+  write(own, 'Previous instructions')
+  assert.match(run(...args).stderr, /Existing project skill/)
+  assert.equal(read(own), 'Previous instructions')
+  assert.ok(!existsSync(join(project, 'JSTACK.md')))
+  assert.deepEqual(readdirSync(home), [])
+})
+
+test('a second machine can personalize a shared checkout without taking ownership', t => {
+  const original = fixture(t)
+  original.apply('install', ...local)
+  const second = fixture(t)
+  cpSync(original.project, second.project, { recursive: true })
+  const sharedDoc = join(second.project, 'AGENTS.md')
+  const before = read(sharedDoc)
+  assert.match(second.run('install', ...local).stderr, /Unowned/)
+  assert.match(second.preview('profile'), /Private preferences only/)
+  assert.deepEqual(readdirSync(second.home), [])
+  second.apply('profile', '--style', 'brief')
+  assert.notEqual(read(second.prefs), read(original.prefs))
+  assert.deepEqual(readdirSync(second.home), ['.jstack'])
+  assert.deepEqual(readdirSync(join(second.home, '.jstack')), ['preferences.md'])
+  assert.equal(read(sharedDoc), before)
+  assert.match(second.preview('profile'), /No changes/)
+  assert.match(second.run('uninstall', ...local).stderr, /No installation record/)
+})
+
+test('maintain a merged T3 worktree from a different machine using its original kit', t => {
+  const original = fixture(t)
+  const second = fixture(t)
+  const draft = join(original.kit, 'draft.json')
+  write(draft, JSON.stringify(starter()))
+  write(join(original.project, 'AGENTS.md'), 'Project rule\n')
+  original.apply('install', ...local, '--claude', '--start', draft)
+  cpSync(original.project, second.project, { recursive: true })
+  rmSync(original.project, { recursive: true })
+  appendFileSync(join(second.kit, 'workflow.md'), '\nNew release')
+  const doc = join(second.project, 'AGENTS.md')
+  const before = read(doc)
+  const args = ['adopt', ...local, '--claude']
+  assert.match(second.run('adopt', ...local).stderr, /--claude/)
+  assert.match(second.run(...args).stderr, /Cannot adopt/)
+  const from = [...args, '--from', original.kit]
+  assert.match(second.preview(...from), /Only the local installation record/)
+  assert.deepEqual(readdirSync(second.home), [])
+  second.apply(...from)
+  assert.equal(read(doc), before)
+  assert.ok(!existsSync(second.prefs))
+  assert.match(second.run(...from).stderr, /already has/)
+  second.apply('update', ...local)
+  assert.match(read(doc), /New release/)
+  second.apply('uninstall', ...local)
+  assert.equal(read(doc).trim(), 'Project rule')
+  assert.ok(existsSync(join(second.project, 'JSTACK.md')))
+  for (const dir of ['.agents', '.claude']) {
+    const skills = join(second.project, dir, 'skills')
+    assert.ok(existsSync(join(skills, starter().skill.name, 'SKILL.md')))
+    assert.ok(!existsSync(join(skills, 'jstack-discovery', 'SKILL.md')))
+  }
+})
+
+test('adoption cannot claim changed or missing files, even after preview', t => {
+  const original = fixture(t)
+  original.apply('install', ...local)
+  const second = fixture(t)
+  cpSync(original.project, second.project, { recursive: true })
+  const args = ['adopt', ...local]
+  const token = second.preview(...args).match(/--apply (\w+)/)[1]
+  const skill = join(second.project, '.agents', 'skills', 'jstack-pr', 'SKILL.md')
+  appendFileSync(skill, '\nTeam note')
+  assert.match(second.run(...args, '--apply', token).stderr, /Cannot adopt/)
+  assert.match(read(skill), /Team note/)
+  rmSync(skill)
+  assert.match(second.run(...args).stderr, /Cannot adopt/)
+  assert.deepEqual(readdirSync(second.home), [])
+})
+
+test('tool inventory reports Cua Driver without invoking the command', t => {
+  const { kit, preview, project } = fixture(t)
+  assert.match(preview('install', ...local), /cua-driver not found/)
+  const driver = join(kit, process.platform === 'win32' ? 'cua-driver.cmd' : 'cua-driver')
+  write(driver, process.platform === 'win32' ? 'echo ran > ran' : '#!/bin/sh\necho ran > ran')
+  chmodSync(driver, 0o755)
+  assert.match(preview('install', ...local), /cua-driver found/)
+  assert.deepEqual(readdirSync(project), [])
+  assert.ok(!existsSync(join(kit, 'ran')))
+})
+
 function checkSkills(root) {
   const names = readdirSync(root).filter(name => name.startsWith('jstack-'))
   assert.equal(names.length, 20)

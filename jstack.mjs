@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 
 const kit = import.meta.dirname
@@ -57,8 +57,8 @@ function safeName(name) {
   return name
 }
 
-function bundle() {
-  const root = join(kit, 'skills')
+function bundle(source) {
+  const root = join(source, 'skills')
   const files = new Map()
   for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (file.isDirectory()) continue
@@ -73,7 +73,46 @@ function bundle() {
 function executable(name) {
   const suffixes = process.platform === 'win32' ? ['.exe', '.cmd', '.ps1', '.bat'] : ['']
   return process.env.PATH?.split(delimiter).some(dir =>
-    suffixes.some(ext => existsSync(join(dir, name + ext)))) ? 'found' : 'not found'
+    isAbsolute(dir) && suffixes.some(ext => existsSync(join(dir, name + ext)))) ? 'found' : 'not found'
+}
+
+function projectStart(file, target, both, plan) {
+  check(existsSync(file), 'Project draft not found.')
+  const pathToDraft = join(realpathSync.native(dirname(resolve(file))), basename(file))
+  check(!inside(target, pathToDraft), 'Keep the temporary project draft outside the project.')
+  const input = read(pathToDraft)
+  check(input !== null, 'Project draft not found.')
+  let draft
+  try { draft = JSON.parse(input.replace(/^\uFEFF/, '')) }
+  catch { throw new Error('The project draft must be valid UTF-8 JSON.') }
+
+  function fields(value, required, optional = []) {
+    check(value && typeof value === 'object' && !Array.isArray(value)
+      && Object.keys(value).every(key => required.includes(key) || optional.includes(key))
+      && required.every(key => typeof value[key] === 'string' && value[key].trim()),
+    `Expected nonempty text for ${required.join(', ')}${optional.length ? ' and an optional skill' : ''}.`)
+  }
+
+  fields(draft, ['outcome', 'audience', 'pilot', 'evidence', 'next'], ['skill'])
+  const brief = ['# Project direction', draft.outcome, '## Who benefits', draft.audience,
+    '## First pilot', draft.pilot, '## What to measure', draft.evidence, '## Next decision', draft.next]
+  if (draft.skill !== undefined) {
+    fields(draft.skill, ['name', 'description', 'instructions'])
+    const { name, description, instructions } = draft.skill
+    check(/^project-[a-z0-9]+(-[a-z0-9]+)*$/.test(name) && name.length <= 64,
+      'Choose a short project skill name like project-pickup-check.')
+    check(!/[\r\n]/.test(description) && description.length <= 1024, 'Use one short line for the skill description.')
+    const skill = ['---', 'name: ' + name, 'description: ' + JSON.stringify(description), '---', '', instructions.trim(), ''].join('\n')
+    for (const folder of both ? ['.agents', '.claude'] : ['.agents']) {
+      const root = join(target, folder, 'skills', name)
+      check(!inspect(root), `Existing project skill directory: ${root}. Choose a different name or reuse it without --start.`)
+      plan(join(root, 'SKILL.md'), null, skill)
+    }
+    brief.push('## Project skill', name + ' — ' + description)
+  }
+  const path = join(target, 'JSTACK.md')
+  check(read(path) === null, 'JSTACK.md already exists. Reuse it in T3 instead of passing --start.')
+  plan(path, null, brief.map(part => part.trim()).join('\n\n') + '\n')
 }
 
 function providerHome(variable, fallback, active) {
@@ -97,15 +136,21 @@ function privateFolder() {
   inspect(personal)
 }
 
-function instructions(before, previous, removing, path) {
+function instructions(before, previous, removing, path, source, adopting) {
   const text = before ?? ''
   if (removing && !text.includes(start) && !text.includes(end)) {
     console.log('Section already absent:', path)
     return { after: before }
   }
   const newline = text.includes('\r\n') ? '\r\n' : '\n'
-  const workflow = canonical(read(join(kit, 'workflow.md'))).trim().replaceAll('\n', newline)
+  const workflow = canonical(read(join(source, 'workflow.md'))).trim().replaceAll('\n', newline)
   const block = [start, workflow, end].join(newline)
+  if (adopting) {
+    const normalized = canonical(text)
+    check(normalized.includes(canonical(block)) && text.indexOf(start) === text.lastIndexOf(start)
+      && text.indexOf(end) === text.lastIndexOf(end), `Cannot adopt: missing or different section in ${path}`)
+    return { after: before, section: { hash: digest(block), created: false, separated: false } }
+  }
   if (!previous) {
     check(!text.includes(start) && !text.includes(end), `Unowned JStack section: ${path}`)
     const prefix = text ? newline + newline : ''
@@ -171,24 +216,72 @@ function commit(changes, cleanup) {
 function run() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { project: { type: 'string' }, global: { type: 'boolean' }, claude: { type: 'boolean' },
-      apply: { type: 'string' }, style: { type: 'string' }, pace: { type: 'string' } }
+    options: { project: { type: 'string' }, global: { type: 'boolean' }, claude: { type: 'boolean' }, start: { type: 'string' },
+      apply: { type: 'string' }, style: { type: 'string' }, pace: { type: 'string' }, from: { type: 'string' } }
   })
   const [action] = positionals
-  check(positionals.length === 1 && ['install', 'update', 'uninstall'].includes(action)
-    && Boolean(values.project) !== Boolean(values.global),
-    'Usage: node jstack.mjs install|update|uninstall (--project PATH | --global) [--claude] [--style explain|brief] [--pace proceed|confirm] [--apply TOKEN]')
+  const profile = action === 'profile'
+  const adopting = action === 'adopt'
+  check(adopting || values.from === undefined, '--from is only for adopting an existing project installation.')
+  check(!adopting || (values.project && !values.global && values.start === undefined
+    && values.style === undefined && values.pace === undefined && values.from !== ''),
+    'Usage: node jstack.mjs adopt --project PATH [--from TRUSTED_KIT] [--claude] [--apply TOKEN]')
+  check(positionals.length === 1 && (profile
+    ? !values.project && !values.global && !values.claude && values.start === undefined
+    : ['install', 'update', 'uninstall', 'adopt'].includes(action) && Boolean(values.project) !== Boolean(values.global)),
+    'Usage: node jstack.mjs profile [--style explain|brief] [--pace proceed|confirm] [--apply TOKEN]\n' +
+    'Usage: node jstack.mjs install|update|uninstall (--project PATH | --global) [--start DRAFT.json] [--claude] [--style explain|brief] [--pace proceed|confirm] [--apply TOKEN]')
   const removing = action === 'uninstall'
   const global = !!values.global
-  const target = global ? home : realpathSync.native(values.project)
-  check(global || (lstatSync(target).isDirectory() && !inside(target, home) && !inside(personal, target)),
+  check(values.start === undefined || (values.start && !global && !removing), '--start requires a project install or update.')
+  check(profile || global || existsSync(values.project), 'Project folder missing. To maintain a shared installation, preview adopt in a current checkout.')
+  const target = global || profile ? home : realpathSync.native(values.project)
+  check(global || profile || (lstatSync(target).isDirectory() && !inside(target, home) && !inside(personal, target)),
     'Choose a project directory, not your home, private profile or a parent directory.')
   privateFolder()
+  const changes = []
+  const cleanup = new Set()
+  const snapshot = []
+  function plan(path, before, after, first = false) {
+    snapshot.push([path, before, after])
+    if (before === after) return
+    const verb = after === null ? 'REMOVE' : before === null ? 'CREATE' : 'UPDATE'
+    console.log(verb, path)
+    if (first) changes.unshift({ path, before, after })
+    else changes.push({ path, before, after })
+  }
+
+  function finish() {
+    const token = hash(JSON.stringify([action, snapshot])).slice(0, 16)
+    if (!changes.length) return console.log('No changes.')
+    if (values.apply === undefined) return console.log(`Preview only. To accept, repeat with --apply ${token}`)
+    check(values.apply === token, 'Plan changed or invalid token. Preview again without --apply.')
+    commit(changes, cleanup)
+    console.log('Applied.', profile ? 'Start a new T3 thread in a JStack project.' : 'Start a new T3 thread in the same folder to check discovery.')
+  }
+
+  const platforms = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }
+  console.log('Installer host:', platforms[process.platform] ?? process.platform, process.arch, '· Node', process.version)
+  console.log(profile ? 'Private preferences only:' : global ? 'Account-wide on this machine:' : 'Project only:', target)
+  const prefs = join(personal, 'preferences.md')
+  const existing = read(prefs)
+  if (existing !== null) {
+    check(!values.style && !values.pace, 'Preferences already exist. Edit the private file separately after previewing your changes.')
+    console.log('KEEP private preferences:', prefs)
+  } else if (!removing && !adopting) {
+    const style = values.style ?? 'explain'
+    const pace = values.pace ?? 'proceed'
+    check(Object.hasOwn(styles, style) && Object.hasOwn(paces, pace), 'Choose --style explain|brief and --pace proceed|confirm.')
+    console.log('New preferences:', styles[style], paces[pace])
+    plan(prefs, null, read(join(kit, 'preferences.md')).replace('{style}', styles[style]).replace('{pace}', paces[pace]))
+  }
+  if (profile) return finish()
   const receipt = join(personal, 'installs', hash(target) + '.json')
   const saved = read(receipt)
   const prior = saved === null ? null : JSON.parse(saved)
   check(!prior || (prior.version === 1 && prior.codex && typeof prior.claude === 'boolean'), 'Invalid installation record.')
-  check(prior || action === 'install', 'No installation record for this location. Check the scope and path.')
+  check(!adopting || saved === null, 'This location already has an installation record. Use update or uninstall.')
+  check(prior || action === 'install' || adopting, 'No installation record for this location. Check the scope and path. For a shared checkout, preview adopt.')
   check(!removing || !(values.claude || values.style || values.pace), 'Uninstall covers every provider in the selected scope.')
   const both = !!(values.claude || prior?.claude)
   const codexHome = providerHome('CODEX_HOME', '.codex', global)
@@ -200,43 +293,27 @@ function run() {
   const paths = { codex, skills: join(target, '.agents', 'skills'), ...(both && { claude }) }
   check(!prior || prior.locations === hash(JSON.stringify(prior.claude ? paths : { codex, skills: paths.skills })),
     'Provider directories changed. Restore the original locations first.')
-  const files = removing ? new Map() : bundle()
-  const record = { version: 1, locations: hash(JSON.stringify(paths)), claude: both }
-  const changes = []
-  const cleanup = new Set()
-  const snapshot = []
-  const plan = (path, before, after) => {
-    snapshot.push([path, before, after])
-    if (before === after) return
-    const verb = after === null ? 'REMOVE' : before === null ? 'CREATE' : 'UPDATE'
-    console.log(verb, path)
-    if (path === receipt && saved === null) changes.unshift({ path, before, after })
-    else changes.push({ path, before, after })
+  const source = values.from ? realpathSync.native(values.from) : kit
+  if (adopting) {
+    check(!inside(target, source), 'Use a trusted reference kit outside the project.')
+    check(values.claude || !read(join(target, 'CLAUDE.md'))?.includes(start),
+      'Claude instructions include JStack. Preview adopt again with --claude.')
+    console.log('Verify against:', source)
+    console.log('Adopt matching core files for future updates and removal. Only the local installation record will be created.')
   }
-
-  console.log(global ? 'Account-wide on this machine:' : 'Project only:', target)
+  const files = removing ? new Map() : bundle(source)
+  const record = { version: 1, locations: hash(JSON.stringify(paths)), claude: both }
   console.log('Installation record:', receipt)
   console.log('Commands on PATH (not a sign-in check):', ['git', 'codex', 'claude', 'gh'].map(n => n + ' ' + executable(n)).join(', '))
+  if (!removing) console.log('Optional desktop driver (PATH only): cua-driver', executable('cua-driver'), '— not started or installed by JStack.')
   console.log('Providers:', both ? 'Codex + Claude Code' : 'Codex')
   if (!removing) console.log('Kit: 20 skills per provider, plus supporting guides.')
-  const prefs = join(personal, 'preferences.md')
-  const existing = read(prefs)
-  if (existing !== null) {
-    check(!values.style && !values.pace, 'Preferences already exist. Edit the private file separately after previewing your changes.')
-    console.log('KEEP private preferences:', prefs)
-  } else if (!removing) {
-    const style = values.style ?? 'explain'
-    const pace = values.pace ?? 'proceed'
-    check(Object.hasOwn(styles, style) && Object.hasOwn(paces, pace), 'Choose --style explain|brief and --pace proceed|confirm.')
-    console.log('New preferences:', styles[style], paces[pace])
-    plan(prefs, null, read(join(kit, 'preferences.md')).replace('{style}', styles[style]).replace('{pace}', paces[pace]))
-  }
 
   function provider(key, doc, root) {
     const old = prior?.[key]
     const before = read(doc)
     console.log(before === null ? 'No instructions at' : 'Found instructions at', doc)
-    const { after, section } = instructions(before, old?.section, removing, doc)
+    const { after, section } = instructions(before, old?.section, removing, doc, source, adopting)
     plan(doc, before, after)
     const hashes = {}
     const directories = new Set(old?.directories)
@@ -254,12 +331,18 @@ function run() {
       const text = read(path)
       const priorHash = old?.files[name]
       const next = files.get(name) ?? null
+      const matchesKit = text !== null && next !== null && digest(text) === digest(next)
+      if (adopting) {
+        check(matchesKit, `Cannot adopt: missing or different skill file: ${path}`)
+        hashes[name] = digest(text)
+        plan(path, text, text)
+        continue
+      }
       check(priorHash || text === null, `Existing file not owned by JStack: ${path}`)
       if (removing && text === null) {
         console.log('Already removed:', path)
         continue
       }
-      const matchesKit = text !== null && next !== null && digest(text) === digest(next)
       if (priorHash && !matchesKit && (text === null || digest(text) !== priorHash)) {
         if (removing && text !== null) {
           const backup = join(personal, 'saved', hash(target), key, digest(text), name)
@@ -288,13 +371,12 @@ function run() {
   check(removing || doc || !activeOverride, 'AGENTS.override.md now shadows the installation. Resolve the conflict before updating.')
   provider('codex', doc ? override : join(codex, 'AGENTS.md'), paths.skills)
   if (both) provider('anthropic', join(global ? claude : target, 'CLAUDE.md'), join(claude, 'skills'))
-  plan(receipt, saved, removing ? null : JSON.stringify(record, null, 2) + '\n')
-  const token = hash(JSON.stringify([action, snapshot])).slice(0, 16)
-  if (!changes.length) return console.log('No changes.')
-  if (values.apply === undefined) return console.log(`Preview only. To accept, repeat with --apply ${token}`)
-  check(values.apply === token, 'Plan changed or invalid token. Preview again without --apply.')
-  commit(changes, cleanup)
-  console.log('Applied. Start a new agent session to check discovery.')
+  if (values.start) {
+    console.log('Project-owned files: visible to Git, kept on update and uninstall. Review the draft in T3 before applying.')
+    projectStart(values.start, target, both, plan)
+  }
+  plan(receipt, saved, removing ? null : JSON.stringify(record, null, 2) + '\n', saved === null)
+  finish()
 }
 
 try { run() }

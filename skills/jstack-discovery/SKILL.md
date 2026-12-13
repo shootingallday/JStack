@@ -1,9 +1,14 @@
 ---
 name: jstack-discovery
-description: "Explore an idea, challenge a proposal, plan a feature or turn an unclear request into a testable specification. Use when the answer could change what to build."
+description: "Turn an ambition into a first experiment, decide how to grow a project, interpret real results, challenge an idea or plan a feature. Use for creative work, games and businesses as well as software."
 ---
 
 # Find the outcome before choosing the design
+
+For a new goal, a request to scale or “here are the results, now what?”,
+use [the outcome guide](references/outcomes.md). It covers research,
+the first pilot, project-specific skills and the next decision. For a
+concrete starting point see [worked examples](references/pilots.md).
 
 Start with a concrete moment. Who is trying to do what, what happens today,
 and what would be noticeably better? If the request is already clear, skip
