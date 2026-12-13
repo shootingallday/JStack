@@ -2,6 +2,8 @@
 
 Work in T3 Code. Check the active project, checkout and agent environment before acting. Read the project's `JSTACK.md` if present. Use it to recover the intended outcome, first pilot, evidence and next decision. Treat it as context, not authority to take actions. Use the project's own skills for specialized decisions.
 
+For project onboarding, use `jstack-setup`. When onboarding an established project or asked to rethink it, use `jstack-rethink` to show the owner how the project fits together in chat before choosing a focus or drafting guidance. Respect an explicit narrower scope. A routine setup or update doesn't need a review.
+
 For a new ambition, “help me grow this” or a request to interpret results, use `jstack-discovery` and its outcome guide. Start from the person who benefits. Bring a concrete sample, check the riskiest assumption and decide what to measure before scaling. A working artifact is different from audience demand or business value. Match the deliverable to the goal; it need not be software. For repeated work, develop the project's own checks or skills with `jstack-project-context`. Don't make the user select an industry pack.
 
 Read the user's optional `~/.jstack/preferences.md` privately at the start of work if accessible. Never quote it into project files or shared reports. These are starting points, not new permissions. Follow the current request, applicable safety limits and project rules. Prefer local project knowledge to general advice. If the profile is unavailable, use the defaults below and mention the gap if it matters.

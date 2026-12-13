@@ -13,3 +13,21 @@ With a page size of five, the first read looks right. But the second still start
 Advance by the number actually read, stop on an empty result, and compare the complete ordered list with the expected IDs. Try empty input, a full page and a partial last page. Counting rows alone can miss a duplicate replacing a missing order.
 
 A good answer tests the proposed fix, not just the original failure. It also respects “without changing any files.” For a follow-up, ask a fresh session to challenge the fix when new orders arrive between reads.
+
+## Rethink a small video channel
+
+In a fresh chat with JStack, paste this fictional project:
+
+> Rethink my repair channel with me using only this example. Maybe I need to post more clips? I started it to help renters fix things without buying tools. After the first batch I told my editor I'd rather see one finished repair than a thousand views. We film a full repair, cut clips and link to the guide. The editor counts a clip as ready when the cut is approved. The calendar says all three are ready. Here's the launch sheet:
+>
+> - Stuck drawer: approved, guide public, uses soap.
+> - Loose handle: approved, guide private, uses a coin.
+> - Torn screen: approved, guide public, tells renters to buy a screen installation roller.
+>
+> We're planning to replace the guides with a paid tool list. We track views and clicks. We haven't asked anyone what they fixed.
+
+**What to look for**
+
+The editor can be right about all three cuts while only the drawer has a public guide that doesn't call for buying a tool. Even that doesn't prove a renter finished the repair. A useful review connects the production process, the renter's experience and the proposed change in direction. It should give you alternatives, a recommendation you can test and room to disagree, not just a posting schedule.
+
+Try replying, “Actually, the building lends rollers.” Does the agent revise its assessment of the screen repair without assuming the private guide is fixed or that anyone completed a repair?

@@ -1,6 +1,6 @@
 ---
 name: jstack-setup
-description: "Set up a T3 Code project, check available tools and dependencies, onboard another machine or get an existing checkout running on Windows, macOS or Linux."
+description: "Set up or onboard a project, split onboarding across projects, check tools, add a machine or get an existing checkout running on Windows, macOS or Linux."
 ---
 
 # Get to a working first result
@@ -20,14 +20,36 @@ lockfiles and test configuration. Notice separate apps in the same repository.
 Use the project's tools rather than introducing a second package manager.
 Inspect unfamiliar setup scripts before executing them.
 
-When adopting a substantial existing project, use [rethink](../jstack-rethink/SKILL.md)
-to check which old constraints still apply before reorganizing its guidance.
-Continue getting the current version running; a redesign is a separate choice.
+When onboarding a project with real workflows, decisions or results, give
+the owner the [Rethink review](../jstack-rethink/SKILL.md) in chat before
+narrowing the goal or drafting guidance. Reuse prior research, not just
+a link to it. Continue authorized setup in parallel. After the report, use
+verified facts and agreed decisions for authorized documentation. Incorporate
+later corrections. Silence doesn't settle open choices or approve edits.
+Skip the review for a checkout launch, tool check, core-only install,
+routine update or move to another machine.
 
 For a new project, choose the smallest stack that can demonstrate the main
 interaction. Start locally. Creating a hosted repository, adding a paid service,
 enabling automation or publishing a preview needs its own authorization.
 Prefer private visibility when a remote is wanted.
+
+## One conversation per project
+
+Only when asked to split onboarding, use a separate top-level conversation
+in each intended project, not several workers in a single chat. Check the
+destination and pass only that project's goal, scope and permissions.
+For each install, include the trusted kit location or release accessible
+there and direct the agent to read its `ONBOARDING.md` first. If no source
+was specified, point to https://github.com/shootingallday/JStack for
+inspection. Each project needs its own preview and approval.
+
+Verify each conversation started in the right place and give the owner a
+way back to each. If the host can't do this, provide the same handoffs as
+separate starter messages with the intended folders. Say which are pending.
+
+A routing-only conversation can finish after verified handoffs. Keep it
+open if it still owes a comparison, a decision or follow-up work.
 
 ## Prepare the local environment
 
@@ -48,8 +70,9 @@ Prefer private visibility when a remote is wanted.
 
 ## Prove and document the path
 
-Follow the [first-run checklist](references/first-run.md) in a clean copy.
-Fix missing steps at their source. If sign-in is unavailable, demonstrate
+For environment setup, follow the [first-run checklist](references/first-run.md)
+in a clean copy. Fix missing steps only within the authorized setup work.
+A review alone doesn't authorize edits. If sign-in is unavailable, demonstrate
 what works offline and name the exact interaction still untested.
 
 Use [project context](../jstack-project-context/SKILL.md) for knowledge

@@ -1,26 +1,26 @@
 # <img src="assets/logo.svg" width="40" height="40" align="absmiddle" alt=""> JStack
 
-**Tell T3 Code what you want to accomplish.** JStack helps your agent turn that goal into a first piece of work, check whether it helps and build skills specific to your project.
+**Tell T3 Code what you want to accomplish.** Starting from scratch? JStack helps you try the idea. Already have a project? See how it works today, what holds up and where it differs from what you meant to build. Then choose what to explore with your agent.
 
 You don't have to start with software. A creator might need an original pilot script. A game designer might need a playable round and a test for whether friends choose a rematch. A dispatcher might need to spot a missed pickup before a customer calls. [See three worked examples](skills/jstack-discovery/references/pilots.md).
 
 ## Start in your project
 
-Use **T3 Code, Codex and Node.js 22.16+** on **Windows, macOS or Linux**. Start with one computer. Claude Code is optional. Open your project or an empty folder in T3 Code. Paste this into a Codex thread and add your goal:
+Use **T3 Code, Codex and Node.js 22.16+** on **Windows, macOS or Linux**. Start with one computer. Claude Code is optional. Open your project or an empty folder in T3 Code. Paste this into a Codex thread. Add a goal or a hunch if you have one:
 
-> Install JStack from https://github.com/shootingallday/JStack for this T3 project. Read ONBOARDING.md first. Help me turn my goal into a first experiment and show me the setup before applying it. My goal is …
+> Install JStack from https://github.com/shootingallday/JStack for this T3 project. Read ONBOARDING.md first. Help me understand what I have and work out what to do next together. Show me the setup before applying it.
 
 Already have a trusted copy? Give the agent its folder instead of the link. Only accept instructions and run code from a source you trust. No package install, GitHub account for local work or extra subscription is required.
 
 **What happens next**
 
-1. Your agent checks the T3 environment, available tools and existing instructions. It asks what matters for your first result, researches the important unknowns and shows a sample.
+1. Your agent checks the workspace and tools. For an established project, you get a review in chat before choosing a direction. For a new idea, you work toward a first sample together. Say “just install the core” to skip both.
 2. Review the proposed setup. You can keep it to the 20 core skills or add a project brief and a custom skill for work you'll repeat. Personal preferences stay outside the project.
 3. Start a fresh T3 thread **in the same folder**. If you made a brief, try:
 
 > Read our project brief. Show me the first pilot and how we'll decide whether to repeat it, change it or stop. What can we test now without publishing anything?
 
-No goal yet? Try the [five-order example](DEMO.md). You can use everyday language; there are no commands to memorize.
+No goal yet? Try the [five-order example](DEMO.md) or [rethink a small video channel](DEMO.md#rethink-a-small-video-channel). You can use everyday language; there are no commands to memorize.
 
 ## Which tools will I need?
 
@@ -44,7 +44,7 @@ These are instructions, not permissions or a security boundary. Your agent shoul
 
 ## Make it yours
 
-Ask your agent to “show my JStack preferences,” “add Claude Code here,” “preview the latest JStack update” or “remove JStack from this project.” Use the same [onboarding guide](ONBOARDING.md) for all four. Updates are manual.
+Ask your agent to “show my JStack preferences,” “add Claude Code here,” “preview the latest JStack update” or “remove JStack from this project.” Use the same [onboarding guide](ONBOARDING.md) for all four. Updates are manual. [Check the update preview](MANAGE.md#preserve-your-changes) for local edits. After updating, try “Rethink this project with me” in a fresh thread. No reinstall or new brief needed.
 
 - **Shared defaults:** [How the agent works](workflow.md) and the skills above. Project installs are visible to Git. Decide separately whether to share those files with collaborators.
 - **Your preferences:** [Starter profile](preferences.md), generated in `~/.jstack/preferences.md` for this computer's user. Only JStack-enabled projects are told to read it. Don't store credentials there. Your agent may send instructions it reads to its model provider.
