@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 128 128">
+  <title>JStack</title>
+  <rect x="0" y="0" width="128" height="128" rx="30" fill="#101122"/>
+  <g transform="translate(64 61) skewY(-12) scale(1 0.86) translate(-64 -64)">
+  <g transform="translate(0 18)"><path d="M42 20H101V68C101 89 86 101 63 101C42 101 28 91 24 74L47 68C49 77 54 81 63 81Q78 81 78 66V41H42Z" fill="#4185ff"/></g>
+  <g transform="translate(0 9)"><path d="M42 20H101V68C101 89 86 101 63 101C42 101 28 91 24 74L47 68C49 77 54 81 63 81Q78 81 78 66V41H42Z" fill="#55f7c3"/></g>
+  <g transform="translate(0 0)"><path d="M42 20H101V68C101 89 86 101 63 101C42 101 28 91 24 74L47 68C49 77 54 81 63 81Q78 81 78 66V41H42Z" fill="#e8fff8"/></g></g>
+</svg>
