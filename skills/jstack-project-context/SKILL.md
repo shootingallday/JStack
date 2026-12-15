@@ -1,64 +1,97 @@
 ---
 name: jstack-project-context
-description: "Simplify how people and agents work in a project, audit tools and instructions, preserve decisions across threads or develop project skills and repeatable end-to-end checks."
+description: "Use when setting up, auditing or improving a project's agent knowledge, skills, tools or how we work in T3 Code, when work exposes recurring friction, or when creating or improving repeatable verification, including E2E tests."
 ---
 
-# Make a project usable without the original conversation
+# Project Context
 
-For an ongoing project, use the existing record or `JSTACK.md` if present.
-When asked to build on a result, check the underlying evidence first.
-Update the next decision and the reason for it within the authorized scope.
-Keep hypotheses separate from observations. See
-[outcomes](../jstack-discovery/references/outcomes.md).
+Make the project understandable and operable without our conversation
+history. An agent arriving with a realistic assignment should be able to
+run the project, change it and prove the result.
 
-## Make the work easier
+## Knowledge
 
-Follow a real task from the first request to the owner's decision. Look
-for unnecessary work even on a successful run.
+Understand who uses the product, how it works and which mistakes cost
+the most. Identify domain rules, non-obvious constraints and operational
+decisions an agent can't readily recover from the code or tools.
 
-**For the agent:** Can a newcomer find the right tool, run it without the
-owner's help and check the result? Prefer a few capable tools with clear
-purposes. Before adding one, try reusing an existing capability or removing
-the step. Consolidate overlap only after checking which differences matter.
+Keep the objective, latest evidence and next decision on the existing
+issue or, if there isn't one, in the project's authoritative record.
+Use `JSTACK.md` for the [goal, pilot and evidence](../jstack-discovery/references/outcomes.md)
+when useful and there's no existing home for them.
+Separate measurements from assumptions. Point a fresh agent there
+rather than copying status into a second tracker or permanent instructions.
 
-**For the owner:** Can they see the result, judge it and make the next
-decision where they're already working? Bring the relevant evidence to
-them instead of asking them to run commands, move files or compare logs.
-Use a [visual](../jstack-visuals/SKILL.md) if it makes the choice clearer.
+Keep essentials in the project's `AGENTS.md`. Point to authoritative
+resources for detail. Explain unusual requirements, not the history of
+every decision. Keep release settings where [Setup](../jstack-setup/SKILL.md)
+puts them.
 
-For example, a weekly export may work perfectly but still leave the owner
-comparing two spreadsheets. If the existing report can show changes, use
-that view and bring the exceptions into the conversation. Check that it
-also catches removed rows before retiring the manual comparison.
+## Capabilities
 
-Prefer a project-specific fix over a new general skill. Judge it by what
-someone can now do and which steps they no longer have to perform.
+During setup, everyday work and project reviews, look for ways to
+improve how we work. Occasionally step back even when nothing is broken.
+What could we do that neither of us has thought to ask for?
 
-## Choose the right fix
+Give agents a small set of powerful tools they can find and use
+independently. Consolidate overlapping tools. A fixture, diagnostic
+command or resettable environment can save repeated investigation.
 
-| Gap | Useful repair |
-| --- | --- |
-| Two guides disagree on how to start the app | Run both paths, correct the authoritative guide and link to it. |
-| A report is only correct with a particular time zone | Encode the boundary in a test and explain the business rule beside it. |
-| Reproducing a bug needs a long sequence of manual edits | Add a small resettable fixture or a local command. |
-| A specialist task repeatedly needs the same judgment | Write a [project skill](../jstack-writing-for-agents/SKILL.md) with a clear trigger. Test it on the next case. |
+Design my experience as carefully as the product itself. Give me a
+polished way to see results and make decisions inside T3 Code with
+minimal effort.
+Consider a custom tool, mod or integration when it makes a real
+difference. Removing a step or a whole tool may work better.
 
-Keep the entry point short: who uses the product, where important decisions
-live, unusual constraints, and how to find real checks and release procedures.
-Distinguish current behavior from proposed designs. Preserve existing provider
-instructions. Personal preferences, account details and private chat history
-do not belong in shared project knowledge.
+Judge improvements by what they make possible and how much work
+they take off my hands.
 
-## Check the result as a newcomer
+Propose project skills wherever specialized knowledge or workflows
+justify them. Choose them for this project, not from a standard checklist.
+Get my approval before creating a skill. Use
+[Writing for Agents](../jstack-writing-for-agents/SKILL.md) for skills
+and agent instructions.
 
-For a local repair, rerun the affected task. For an audit or a new setup,
-start in a clean checkout with a typical request. When available, give a
-fresh agent the task, revision, safety limits and expected evidence without
-the solution. Otherwise follow the documented route yourself and identify
-that limitation. Fix verified gaps, not every possible question.
+## Verification
 
-For repeated user journeys, use the [end-to-end guide](references/journeys.md).
-Prioritize lost data, incorrect permissions and other failures that look
-successful. Improve coverage as you work rather than delaying a small fix
-until every feature has a test. Report what another contributor can now do,
-where to start and what still depends on access or manual checks.
+Work toward independent verification of the whole product. Start with
+costly silent failures. Include authenticated workflows, integrations,
+persistence and hard-to-reproduce failures. This is a long-term goal,
+not a prerequisite for each change.
+
+Exercise the real user path on the intended build. Use realistic,
+resettable data and isolate real accounts, payments and messages.
+Distinguish what a simulation proves from what still needs a live check.
+
+Derive expected results independently. Read saved state back after a
+reload. Show that meaningful failures are caught, using a known failure
+or a controlled break in an isolated copy. Confirm the working version
+passes. Keep evidence from the run and restore temporary state.
+
+Choose tools that fit the product. See the
+[worked example](references/journeys.md). For the e2e package, use the
+[E2E reference](references/e2e.md). Use [Browser](../jstack-browser/SKILL.md)
+or [Computer Use](../jstack-computer-use/SKILL.md) for hands-on checks.
+
+## Maintenance
+
+During ordinary work, fix relevant gaps as they surface. Keep the
+investment proportionate to the benefit. For a project-wide audit,
+check the existing instructions, skills and tools against real tasks.
+Rebuild ineffective parts and remove obsolete ones.
+
+For setup or a rebuild, try a representative task from a fresh checkout.
+For a focused change, exercise the affected capability. Check that the
+resources are discoverable and the task succeeds without undocumented
+steps. Report what remains unverified and why.
+
+## Fresh-agent checks
+
+During onboarding, after substantial changes or when the project seems
+harder to work in, the main agent can send a fresh T3 delegate to try
+a realistic task when authorized. Use judgment, not a schedule.
+
+Give it the intended revision, the assignment, safety boundaries and
+the evidence to return. Leave out conversation history and coaching.
+The main agent checks where it got stuck, fixes proven gaps in the
+project and verifies the improvement.

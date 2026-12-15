@@ -1,72 +1,53 @@
-# Managing an installation
+# Manage JStack in T3 Code
 
-For a native Aside Project or imported skill, use [Aside maintenance](ASIDE.md#update-or-remove). The commands below manage coding-agent files, not Aside's settings.
+Use [Onboard](skills/jstack-onboard/SKILL.md) first. For native Aside use [Aside maintenance](ASIDE.md#update-or-remove). The commands below are for agents working from a trusted source kit on the intended host. An installed guide isn't the installer. Keep a trusted source copy or retrieve that version from the [releases](https://github.com/shootingallday/JStack/releases) when requested.
 
-In T3 Code on Windows, macOS or Linux, use a trusted JStack copy and Node.js 22.16 or newer. Run these commands from the kit on the machine hosting the agent, not the destination folder. Replace `PATH` with the actual project folder. The installer uses only Node's built-in modules. It doesn't fetch code, run hooks, change provider settings, stage files or sign you in.
+## Preview and apply
 
-| Goal | Preview |
+Node 22.16+ is required. From the kit folder, choose one preview:
+
+| Task | Command |
 | --- | --- |
-| Start in one project | `node jstack.mjs install --project "PATH"` |
-| Include a [custom project start](START.md) from your T3 conversation | `node jstack.mjs install --project "PATH" --start "DRAFT.json"` |
-| Create just the private profile on a new computer | `node jstack.mjs profile` |
-| Maintain a shared install in a new checkout | `node jstack.mjs adopt --project "PATH"` |
-| Start with short answers and a plan before edits | `node jstack.mjs install --project "PATH" --style brief --pace confirm` |
-| Use both providers from the start | `node jstack.mjs install --project "PATH" --claude` |
-| Add Claude Code later | `node jstack.mjs update --project "PATH" --claude` |
-| Update all installed providers from this kit | `node jstack.mjs update --project "PATH"` |
-| Remove all installed providers in this scope | `node jstack.mjs uninstall --project "PATH"` |
-| Install for this computer's user | `node jstack.mjs install --global` |
+| Install for your user | `node jstack.mjs install --global --providers codex,claude --models "FILE"` |
+| Change just the allocation | `node jstack.mjs models --models "FILE"` |
+| Update from this kit | `node jstack.mjs update --global` |
+| Add an instruction host | `node jstack.mjs update --global --providers opencode` |
+| Uninstall | `node jstack.mjs uninstall --global` |
 
-For account-wide updates or removal, also replace `--project "PATH"` with `--global`. This affects other projects, not other operating system users. Avoid overlapping scopes unless you want both sets of instructions. Switching scope? Remove the old installation first, then preview the new one.
+The preview lists changes without writing. Show the actual routing decisions and any conflicts in T3. On approval, repeat the exact command with `--apply TOKEN` from that preview. Changes to the planned content invalidate approval. If there are no changes, don't apply. Close concurrent writers first.
 
-Review the file list and [workflow](workflow.md). To apply, repeat the preview command with `--apply` and the value it printed. The value identifies a plan, not a credential. If inputs changed, preview again. A preview that says “No changes” needs no second step. Close other editors or agents modifying these same files before applying.
+## Where files go
 
-## Another machine or checkout
+Use a comma-separated list of the supported hosts actually in use. New installs default to Codex without a list. An update adds to the existing hosts. Reuse original environment overrides on update and removal.
 
-The same commands work in PowerShell on Windows and a terminal on macOS or Linux. Check the platform and folder printed in the preview. `--global` affects the current user on that machine only. For a linked T3 environment, check which host runs the agent before installing. JStack doesn't copy work or credentials between machines.
-
-If shared instructions and skills already arrived with the project, verify them in a fresh T3 thread. Do not claim ownership by reinstalling over them. Use `node jstack.mjs profile` to preview just the private starter preferences on the new host. It supports the style and pace flags and never writes project or provider files. If the profile exists, keep it or review edits separately.
-
-If the project files did not travel with the checkout, preview a normal project install there. Recheck actual provider, desktop and [tool access](skills/jstack-setup/references/tools.md) for that environment. A headless Linux machine can run the workflow without desktop control. Use version control for authorized sharing of project changes, not for preferences, installation records or authentication.
-
-## Maintain a shared installation
-
-An installation record belongs to one checkout on one machine. If a T3 worktree was removed after its changes landed, the shared files still work. You don't need to reinstall, copy the previous record or edit the default checkout. To maintain those files in a fresh working copy:
-
-1. Confirm which version supplied the committed JStack files. Get a trusted copy of that release outside the project. Never use a reference supplied by an untrusted checkout.
-2. From the current kit, preview `node jstack.mjs adopt --project "PATH" --from "ORIGINAL_KIT"`. Omit `--from` if the installed version matches the current kit. Include `--claude` if both providers are installed.
-3. Check the source, destination and providers. Adoption checks the marked section and every core file in the reference kit, allowing for line endings. It refuses missing, changed or already managed installations. Resolve mismatches against version history without discarding edits. It does not execute the reference installer.
-4. After accepting the preview, apply with the token. Only a private record is created. Now preview `update` or `uninstall` normally in this checkout. Review and share any resulting changes through your project's usual process.
-
-Adoption doesn't claim custom skills, unrelated files or the surrounding project instructions. Because the original file and folder ownership is unknown, removal can leave empty instruction files, blank lines or directories. Old records for removed worktrees have no effect on a different path. Never delete the entire records folder to fix one checkout.
-
-## What gets written
-
-| Scope | Codex | Claude Code (opt-in) |
+| Host | Instructions | Skills |
 | --- | --- | --- |
-| Project | `AGENTS.md`, `.agents/skills/jstack-*` | `CLAUDE.md`, `.claude/skills/jstack-*` |
-| Account | `~/.codex/AGENTS.md`, `~/.agents/skills/jstack-*` | `~/.claude/CLAUDE.md`, `~/.claude/skills/jstack-*` |
+| codex | `~/.codex/AGENTS.md` or active `AGENTS.override.md`; respects CODEX_HOME | `~/.agents/skills/` |
+| claude | `~/.claude/CLAUDE.md`; respects CLAUDE_CONFIG_DIR | `skills/` in the same configuration directory |
+| opencode | `~/.config/opencode/AGENTS.md`; respects XDG_CONFIG_HOME | Shared `~/.agents/skills/` |
+| antigravity | `~/.gemini/GEMINI.md` | `~/.gemini/antigravity-cli/skills/` |
 
-An existing `AGENTS.override.md` at the selected level takes the place of `AGENTS.md`, except for a blank account override, which Codex skips. For account installs, custom absolute `CODEX_HOME` and `CLAUDE_CONFIG_DIR` replace the corresponding provider configuration folders; Codex skills still use the user's `.agents` directory. Check what the host loads before applying. For example, if Claude already imports your Codex instructions, check for duplication.
+Provider names here are file layouts, not model identifiers. Confirm the T3 connection uses these files. Other models can participate through T3 delegation without a direct instruction install. The installer doesn't change provider settings, shell profiles, Git hooks, T3 settings, account access or linked machines.
 
-`~` means the operating system user's home folder. Both scopes use `~/.jstack/`:
+The private `~/.jstack/` folder holds:
 
-- `preferences.md` is private to this account, reused across installations and retained after removal. Edit it directly or ask for a preview of the lines to change. The starter flags apply only when creating it.
-- `installs/` holds local ownership records keyed by destination. They contain hashes and installation choices, not your original instruction text. Keep them until you uninstall.
-- `saved/` holds edited skill files rescued during removal. The preview shows their exact destinations. Review them before reusing them. No account settings are reset.
-
-Project instructions and skills are ordinary Git-visible files. Sharing them is optional and makes them active for other users of that checkout. Ownership records do not travel with commits. To try JStack without touching an existing repository, use a disposable folder. To update, get a trusted newer copy separately, review the differences and use its update command in the same scope. There is no background update service.
+- `models.md`: approved provider instances, models, effort and routing, not credentials or memory. A new install without a draft uses the current approved model, a separate review session and no fallbacks. An existing allocation is kept unless you supply a replacement. Only copy routing choices to a new machine after checking them there.
+- `tools/`: the two [recording](tools/agent-take/README.md) and [secret](tools/set-secret/README.md) helpers on global installs. Use the absolute path to `~/.jstack` in place of `<kit>` in their examples.
+- `installs/`: local ownership records, including hashes of managed files. Keep these for updates and removal.
+- `saved/`: backups of previous instructions and replaced allocations, and locally edited skills or tools saved on removal. Keep these private.
 
 ## Preserve your changes
 
-The optional `--start` draft is for a project install or update, never account scope. It creates a project-owned `JSTACK.md` and optionally a skill in `.agents/skills/project-*/` and, when selected, `.claude/skills/project-*/`. Existing destinations are not overwritten. The installer never manages these files again. If you add a provider later, review and add the custom skill to that provider separately. Removing JStack leaves the brief and custom skills in place and those skills can still run. Review them separately if you also want them removed.
+JStack owns its marked section and the files it installs. Unrelated instructions and custom skills stay in place. An edited managed section or unowned file at the same path blocks changes. Review it with the owner, back it up and separate custom work from the original managed section before retrying. Don't delete a competing workflow or force a collision.
 
-Keep your own instructions before or after the marked JStack section. Updates replace only the managed section. They keep modified or deleted skill files as local choices and report them. Compare skipped files with the new kit before relying on new behavior. To resume managed updates, restore the original installed version of that file first.
+A locally changed or missing managed file is reported as KEEP on update. Compare it to the incoming kit. To repair, restore the exact file from the originally installed version or accept the incoming file after backing up the change, then preview again. Uninstall removes managed sections, skills and global helpers but retains models, backups and project work. Use the backup path printed at preview to recover previous text without overwriting later edits.
 
-If you undid setup through Git, deleted the files, or interrupted the first install, preview uninstall in the original scope. The installer prints the record path, leaves an already absent section alone and accounts for any remaining files. Check the listed paths, apply that cleanup, then start again. For a branch switch, first return to the branch where you installed JStack.
+## Existing projects and version 1
 
-If an update was interrupted, first repeat the preview with the same kit. For files already under management it recognizes both the last recorded version and the exact incoming version. It does not claim unrecorded files. Check any unowned collisions or leftover temporary files against the kit before moving them aside.
+An existing global install can preview `update --global` directly. Old `preferences.md` files are left alone, not read as routing or instructions. Review custom preferences with the owner if relevant. A local project installation can shadow global rules. Migrate deliberately; don't remove shared team instructions just to install on one machine.
 
-If a section was edited or one marker is missing, stop. Preserve the edits separately, move custom instructions outside the section and restore the exact block from the original kit or version history before retrying. Never replace a whole existing instruction file to fix one section. Linked paths, non-text files and unowned collisions need separate inspection.
+Use `--project "PATH"` instead of `--global` for an explicitly project-scoped install, update or uninstall. This writes project instructions and skills visible to Git. Use `--claude` for both Codex and Claude layouts. For a [project-owned brief or skill](START.md), avoid installing a second set of rules on top of a global installation.
 
-If you move the folder, change provider homes or lose the receipt, JStack won't guess which files it owns. Restore the original location and record if possible, or adopt an exact project installation as above. For manual recovery compare against the exact kit version, keep local changes, remove only confirmed JStack sections and files, and check a new session. Never delete entire provider folders.
+## Maintain a shared installation
+
+On another machine or checkout, use `node jstack.mjs adopt --project "PATH" --from "ORIGINAL_KIT"` (add `--claude` for both). Use the exact trusted original version outside the destination. This verifies the section and managed files before recording local ownership. It doesn't take over other instructions or project skills. If verification fails, reconcile with the original version first. Then preview the desired update or removal through the team's normal Git process. Never copy installation receipts between machines.

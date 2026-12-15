@@ -4,6 +4,7 @@ Use these as worked examples, not a menu. In the conversation, show something
 the user can judge now and identify the next decision. Label invented inputs
 as examples. If a source or tool is unavailable, say what remains unverified.
 Planning a test does not authorize publishing, contacting people or using live data.
+Create a proposed project skill only after approval.
 
 ## “I want to make Shorts like these, at scale.”
 
@@ -21,8 +22,8 @@ Try the same storytelling structure on a different subject. After an
 authorized release, use YouTube Studio and YouTube Help's metric definitions
 to compare who stayed to watch, where viewers left and the time each episode
 took to produce. If viewers leave before the result, test an earlier reveal.
-If they stay but production drags, turn the repeated work into a project
-skill that converts a tested idea into a shot list and checks footage rights.
+If they stay but production drags, propose a project skill
+that converts a tested idea into a shot list and checks footage rights.
 
 ## “I want lots of people playing my Roblox game at once.”
 
@@ -56,8 +57,8 @@ event should not create another task.
 
 Replay known cases, then compare with the current process in an approved
 read-only trial. Measure earlier detection, false alarms and staff time.
-If late scans dominate, fix the signal before automating follow-up. Turn
-confirmed exception rules into a project skill with synthetic test cases.
+If late scans dominate, fix the signal before automating follow-up. Propose
+a project skill for confirmed exception rules with synthetic test cases.
 Before scaling, test willingness to pay with another operator. For a service,
 check labor cost per shipment; for software, test independent setup and
 separation of customer data.

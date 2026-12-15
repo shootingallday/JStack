@@ -27,9 +27,13 @@ With authorization to use the driver, choose one route:
   edit individual model providers' settings.
 
 On Windows, the driver must reach the signed-in desktop. A remote shell
-alone doesn't establish that. On macOS, leave Accessibility and Screen
-Recording grants to the user. Linux needs a compatible graphical session
-and accessibility services. If the service isn't reachable, read the
+alone doesn't establish that. In T3, use the intended Windows session.
+`start_minimized` is best effort for packaged apps. A minimized window may
+support controls but not screenshots. Don't relaunch an app to bypass
+elevation. On macOS, check `cua-driver permissions status --json` for
+Accessibility and Screen Recording. Leave privacy grants to the user.
+Linux needs a compatible graphical session and accessibility services.
+If the service isn't reachable, read the
 warnings in `cua-driver doctor` privately. Don't restart shared services
 or change permissions to make a check pass.
 
@@ -61,6 +65,28 @@ creating a permanent startup task.
 Official guides: <https://cua.ai/docs/cua-driver/quickstart> and
 <https://cua.ai/docs/cua-driver/reference/cli/serve-and-configure>.
 
+## Stay in the background
+
+Use one named `session` for the job. Hide its cursor overlay with
+`set_agent_cursor_enabled` (`enabled: false`) before input. End your session
+with `end_session` when finished. Don't change global cursor settings.
+
+Find the intended window with `list_windows`. Pass its PID and window ID
+to `get_window_state`. Prefer an `element_token` from the latest snapshot.
+Use `include_screenshot: false` when the controls alone suffice. For pixels,
+use window-local coordinates and the matching `capture_id` once, then read
+again. A fresh snapshot can invalidate earlier targets.
+
+Use background delivery. If the window is covered or the app refuses input,
+try another non-disruptive route. Even a brief foreground retry needs
+[screen permission](../SKILL.md). Keep input on the intended window, not
+whichever app has focus.
+
+Read back the effect before retrying. A reported success can miss the goal,
+and an unconfirmed action may already have worked. Watch for text controls
+that replace the entire value or submit on Return. If you used the clipboard,
+restore it only if it still holds what you put there.
+
 ## Verify one real action
 
 For an approved trial, use a disposable document in the target app.
@@ -68,16 +94,5 @@ For example, import a fictional shipment with a leading zero in its ID
 into a test workspace, with notifications and dispatch disabled. If
 there's no safe test workspace, stop at the import preview.
 
-1. Choose a unique non-sensitive `session` label. Reuse it on every tool
-   that accepts it. Hide only that session's overlay with
-   `set_agent_cursor_enabled` set to `enabled: false` before input.
-2. Filter `list_windows` by app or process. Match the document, process
-   ID and window ID. Read `get_window_state` with `include_screenshot: false`
-   when the controls suffice. Avoid collecting unrelated windows.
-3. Target an `element_token` from the latest read. Use background delivery.
-   If the app refuses or a window would come forward, pause that action
-   and follow the [screen permission rules](../SKILL.md). An error hint
-   suggesting foreground mode is not consent.
-4. Read the result again. Did the ID retain its leading zero? A successful
-   click doesn't establish that. Distinguish a correct preview from a
-   verified saved record. End your session with `end_session` even on failure.
+Did the ID retain its leading zero? A successful click doesn't establish
+that. Distinguish a correct preview from a verified saved record.

@@ -1,56 +1,83 @@
 ---
 name: jstack-discovery
-description: "Turn an ambition into a first experiment, decide how to grow a project, interpret real results, challenge an idea or plan a feature. Use for creative work, games and businesses as well as software."
+description: "Use when the user wants to brainstorm, explore an idea, plan, spec something, grow a product or business, interpret results, \"grill me\", or when their experience could materially change which problem to solve. Includes creative work, games and services."
 ---
 
-# Find the outcome before choosing the design
+# Discovery
+
+Explore the problem together. Look beyond the initial framing for opportunities
+neither of you considered. Exploring an opportunity doesn't commit us to building it.
 
 For a new goal, a request to scale or “here are the results, now what?”,
 use [the outcome guide](references/outcomes.md). It covers research,
 the first pilot, project-specific skills and the next decision. For a
 concrete starting point see [worked examples](references/pilots.md).
 
-Start with a concrete moment. Who is trying to do what, what happens today,
-and what would be noticeably better? If the request is already clear, skip
-the interview. A request for a plan does not authorize implementation.
+Consider technical, product and economic implications where relevant.
+Look for inexpensive ways to test consequential assumptions before committing
+to them.
 
-## Learn what matters
+When growth is the goal, use available evidence to find what limits
+it, such as reach, repeat use, capacity or cost. Ask only what the
+evidence can't tell you. Before building more, choose the smallest
+experiment that could change the decision. Say up front what to
+measure and what result would make us repeat, change course or stop.
 
-Look for the answer in the product, existing decisions and relevant evidence
-before asking. Ask about experiences, trade-offs or constraints only the
-user can settle. Pick the question that would change the most downstream
-work. Explain the consequence, offer a recommendation and adjust the next
-question to the answer. Keep unresolved decisions visible.
+Use research, experiments, prototypes and [visuals](../jstack-visuals/SKILL.md)
+when they reveal something conversation alone cannot.
 
-For example, “Add email reminders” could mean people forget a deadline or
-that organizers cannot tell who has responded. Ask about the last missed
-deadline. A list of pending responses may solve the second problem without
-collecting addresses or sending messages.
+## Collaboration
 
-## Challenge the promising option
+Ask questions that benefit from the user's experience, judgment and preferences.
+Let each answer reshape the conversation. Explore the implications of decisions
+rather than simply collecting them.
 
-Compare realistic alternatives, including improving the current path or
-removing a step. Consider who pays the cost, who maintains it and who could
-be left out. When asked to stress-test an idea, make the strongest case
-against it and identify the evidence that could reverse your view.
+"Grill me" means challenge the idea thoroughly. Surface hidden assumptions,
+contradictions, trade-offs and overlooked opportunities.
 
-Test the most consequential assumption cheaply. Walk through sample data,
-draw two screens with [visuals](../jstack-visuals/SKILL.md), check a service
-limit in its current documentation or try an isolated experiment. Distinguish
-what you observed from what still depends on user feedback.
+Stay in discovery while the idea is evolving. A proposal captures shared
+understanding; it isn't a substitute for reaching it.
 
-## Make the decision usable
+## The proposal
 
-Describe the proposed experience in everyday language. Include the problem,
-agreed boundaries, costs that matter and a demonstration that would count
-as success. Include a failure case where it changes the design. For a large
-idea, show the smallest useful milestone and how it leads to the larger goal.
+Present the outcome in chat, in the user's language. Scale the depth to the
+idea while keeping the proposal easy to digest.
 
-In the reminder example, a useful demonstration is that the organizer can
-identify every person still pending, and a reply removes the right person
-without a manual refresh. That is more informative than “build a dashboard.”
+```markdown
+# {The intended outcome}
 
-Keep exploration in the conversation unless the user wants a durable record.
-For authorized tracking, reuse the existing issue or project notes. When
-implementation is requested, carry the decisions into [build](../jstack-build/SKILL.md)
-without making the user explain them again.
+**Why**
+
+The problem or opportunity and why it matters.
+
+**End state**
+
+What the user will be able to do, see or experience.
+
+**What we've settled**
+
+The meaningful decisions, requirements and constraints.
+
+**How we'll know it worked**
+
+Concrete outcomes that can be demonstrated independently of the implementation.
+
+**Trade-offs** (only if there are any)
+
+What we're sacrificing and why.
+
+**Outside this change** (optional)
+
+Explored possibilities that could be mistaken for agreed work.
+```
+
+Use visuals throughout where they help. Large initiatives can have a single
+overarching proposal with individual parts explored separately.
+
+Exploration stays in chat. Don't open issues for everyday tasks.
+When implementation starts, [Build](../jstack-build/SKILL.md) handles
+tracking. Reuse or create a GitHub issue for each implementation with
+enough context to pick it up independently.
+
+Done when we share a clear, ambitious end state, understand how to prove it
+and have resolved the decisions that materially affect the outcome.

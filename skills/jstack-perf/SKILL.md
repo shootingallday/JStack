@@ -1,22 +1,38 @@
 ---
 name: jstack-perf
-description: "Measure or improve speed, responsiveness, throughput, memory use, scaling or cost. Use for slow builds and expensive model calls as well as running apps."
+description: "Use when improving or investigating speed, responsiveness, throughput, resource use, scalability or computational cost."
 ---
 
-# Measure what gets better for the user
+# Perf
 
-Define the finish line before optimizing. “Download ready” may mean the file can be opened, not that the server sent its first byte. For a cost goal, count successful tasks, including the expense of failed attempts. Keep the original target and a correctness check.
+Measure a representative workload before making changes.
+Measure the outcome I care about end to end, not just the part you optimize.
+For development tooling, see [Setup](../jstack-setup/SKILL.md) for worktree and cache guidance.
 
-## Design a fair comparison
+Find what limits performance. Challenge the architecture, including whether
+the work needs to happen at all. For major optimizations, estimate the
+practical limit from measurements and explain what sets it.
 
-- Capture a baseline first. Choose representative sizes, data shapes and concurrency. Include the troublesome case. Record revision, hardware, runtime, configuration and input so a second person could repeat it.
-- Time equivalent builds on the same machine, one candidate at a time. Separate cold starts from repeat use. Alternate the order when warm caches or background load could favor a candidate. Inspect resource pressure and repeat disturbed measurements, explaining exclusions.
-- Repeat enough to see the spread. Use a typical value and a range for small samples. With enough requests, include slower users, not just the average. Count errors, timeouts and abandoned work.
+When the potential gain warrants it, have agents build competing approaches
+in parallel across available machines. Each hands its runnable version back
+to the main thread as soon as it's ready. The main thread runs the baseline
+and alternatives one at a time on the same machine with the same workload.
 
-## Locate the limit
+Use `t3_environment_read` to choose a quiet machine and check for competing
+load during timing. Measure CPU, memory and relevant I/O by PID for the
+workload and its child processes. Repeat comparisons if unrelated activity
+distorted the results.
 
-Break the full journey into waiting and working. Inspect a trace, query plan or profile, including worker processes. For heavy jobs, check peak memory and disk activity as well as CPU. If a two-second step accounts for only two seconds of a ten-second sequential wait, even deleting it leaves eight seconds. Look elsewhere for a larger gain.
+Verify the work still produces the intended results. Make trade-offs within
+the project's constraints. Bring significant compromises in correctness,
+user experience, capabilities or operating cost to me before accepting them.
 
-Try removing unnecessary work before speeding it up. Compare alternatives on the same input, including setup and any work moved to a later step. Check invalidation and stale results for caching, and queue growth and resource limits for concurrency. For development loops see [setup](../jstack-setup/SKILL.md).
+Keep the original target. If it's unmet, show what stands in the way and
+what could change that. Without a target, pursue substantial gains until
+further improvement no longer justifies the effort or complexity.
 
-Recheck output, quality and failure behavior. Do not silently trade accuracy, access control, reliability or operating cost for a better timing. Report before and after with units, sample count, variation, remaining bottleneck and distance from the target. If the change is lost in noise, say so. For requested implementation, finish through [build](../jstack-build/SKILL.md).
+Show representative before and after results, including failures and
+meaningful trade-offs. Distinguish real gains from normal variation.
+Explain what changed and what still limits performance.
+
+Use [Build](../jstack-build/SKILL.md) for implementation and delivery.

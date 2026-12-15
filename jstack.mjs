@@ -12,14 +12,13 @@ const canonical = text => text.replaceAll('\r\n', '\n')
 const digest = text => hash(canonical(text))
 const start = '<!-- jstack:start -->'
 const end = '<!-- jstack:end -->'
-const styles = {
-  explain: 'Start with the outcome. Explain unfamiliar terms with one concrete example.',
-  brief: 'Lead with the result and the evidence. Save background detail for questions.'
-}
-const paces = {
-  proceed: 'Make routine local choices and verify the result. Ask me about meaningful trade-offs.',
-  confirm: 'Investigate first, then show a short plan and wait for my agreement before edits.'
-}
+const defaultModels = `# Model allocation
+
+Builder: current approved T3 provider and model.
+Reviewer: fresh session on the same provider and model.
+Council: one fresh reviewer on the same provider and model.
+Fallbacks: none. No additional charges.
+`
 
 function check(condition, message) {
   if (!condition) throw new Error(message)
@@ -57,7 +56,7 @@ function safeName(name) {
   return name
 }
 
-function bundle(source) {
+function bundle(source, adopting) {
   const root = join(source, 'skills')
   const files = new Map()
   for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
@@ -66,7 +65,9 @@ function bundle(source) {
     const name = safeName(relative(root, path).split(sep).join('/'))
     files.set(name, canonical(read(path)))
   }
-  check([...files.keys()].filter(name => name.endsWith('/SKILL.md')).length === 20, 'Incomplete kit: expected 20 skills.')
+  const count = [...files.keys()].filter(name => name.endsWith('/SKILL.md')).length
+  const onboard = files.has('jstack-onboard/SKILL.md')
+  check((count === 21 && onboard) || (adopting && count === 20 && !onboard), 'Incomplete kit: expected 21 skills.')
   return files
 }
 
@@ -76,9 +77,13 @@ function executable(name) {
     isAbsolute(dir) && suffixes.some(ext => existsSync(join(dir, name + ext)))) ? 'found' : 'not found'
 }
 
+function draftPath(file) {
+  check(existsSync(file), 'Draft file not found.')
+  return join(realpathSync.native(dirname(resolve(file))), basename(file))
+}
+
 function projectStart(file, target, both, plan) {
-  check(existsSync(file), 'Project draft not found.')
-  const pathToDraft = join(realpathSync.native(dirname(resolve(file))), basename(file))
+  const pathToDraft = draftPath(file)
   check(!inside(target, pathToDraft), 'Keep the temporary project draft outside the project.')
   const input = read(pathToDraft)
   check(input !== null, 'Project draft not found.')
@@ -217,22 +222,23 @@ function run() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: { project: { type: 'string' }, global: { type: 'boolean' }, claude: { type: 'boolean' }, start: { type: 'string' },
-      apply: { type: 'string' }, style: { type: 'string' }, pace: { type: 'string' }, from: { type: 'string' } }
+      apply: { type: 'string' }, models: { type: 'string' }, from: { type: 'string' }, providers: { type: 'string' } }
   })
   const [action] = positionals
-  const profile = action === 'profile'
+  const profile = action === 'models'
   const adopting = action === 'adopt'
-  check(adopting || values.from === undefined, '--from is only for adopting an existing project installation.')
-  check(!adopting || (values.project && !values.global && values.start === undefined
-    && values.style === undefined && values.pace === undefined && values.from !== ''),
-    'Usage: node jstack.mjs adopt --project PATH [--from TRUSTED_KIT] [--claude] [--apply TOKEN]')
-  check(positionals.length === 1 && (profile
-    ? !values.project && !values.global && !values.claude && values.start === undefined
-    : ['install', 'update', 'uninstall', 'adopt'].includes(action) && Boolean(values.project) !== Boolean(values.global)),
-    'Usage: node jstack.mjs profile [--style explain|brief] [--pace proceed|confirm] [--apply TOKEN]\n' +
-    'Usage: node jstack.mjs install|update|uninstall (--project PATH | --global) [--start DRAFT.json] [--claude] [--style explain|brief] [--pace proceed|confirm] [--apply TOKEN]')
   const removing = action === 'uninstall'
   const global = !!values.global
+  check(adopting || values.from === undefined, '--from is only for adopting an existing project installation.')
+  check(!adopting || (values.project && !global && values.start === undefined && values.from !== ''),
+    'Usage: node jstack.mjs adopt --project PATH [--from TRUSTED_KIT] [--claude] [--apply TOKEN]')
+  check(positionals.length === 1 && (profile
+    ? !values.project && !global && !values.claude && values.start === undefined
+    : ['install', 'update', 'uninstall', 'adopt'].includes(action) && Boolean(values.project) !== global),
+    'Usage: node jstack.mjs models [--models FILE] [--apply TOKEN]\n' +
+    'Usage: node jstack.mjs install|update|uninstall (--project PATH | --global) [--start DRAFT.json] [--claude] [--providers LIST] [--models FILE] [--apply TOKEN]')
+  check(values.providers === undefined || (global && !values.claude && !removing), '--providers requires a global install or update without --claude.')
+  check(values.models === undefined || (values.models && !removing && !adopting), 'Use --models FILE for installation, update or model selection.')
   check(values.start === undefined || (values.start && !global && !removing), '--start requires a project install or update.')
   check(profile || global || existsSync(values.project), 'Project folder missing. To maintain a shared installation, preview adopt in a current checkout.')
   const target = global || profile ? home : realpathSync.native(values.project)
@@ -257,42 +263,68 @@ function run() {
     if (values.apply === undefined) return console.log(`Preview only. To accept, repeat with --apply ${token}`)
     check(values.apply === token, 'Plan changed or invalid token. Preview again without --apply.')
     commit(changes, cleanup)
-    console.log('Applied.', profile ? 'Start a new T3 thread in a JStack project.' : 'Start a new T3 thread in the same folder to check discovery.')
+    console.log('Applied.', removing ? 'Removed the selected installation. Backups and model choices stay private.' :
+      profile ? 'The model allocation applies on this machine.' : 'Check discovery in a fresh T3 thread.')
+  }
+
+  function backup(path, before, after) {
+    if (before === null || before === after) return
+    const copy = join(personal, 'saved', hash(path), hash(before), basename(path))
+    const previous = read(copy)
+    check(previous === null || previous === before, 'Conflicting backup: ' + copy)
+    console.log('Backup:', copy)
+    plan(copy, previous, before)
   }
 
   const platforms = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' }
   console.log('Installer host:', platforms[process.platform] ?? process.platform, process.arch, '· Node', process.version)
-  console.log(profile ? 'Private preferences only:' : global ? 'Account-wide on this machine:' : 'Project only:', target)
-  const prefs = join(personal, 'preferences.md')
-  const existing = read(prefs)
-  if (existing !== null) {
-    check(!values.style && !values.pace, 'Preferences already exist. Edit the private file separately after previewing your changes.')
-    console.log('KEEP private preferences:', prefs)
-  } else if (!removing && !adopting) {
-    const style = values.style ?? 'explain'
-    const pace = values.pace ?? 'proceed'
-    check(Object.hasOwn(styles, style) && Object.hasOwn(paces, pace), 'Choose --style explain|brief and --pace proceed|confirm.')
-    console.log('New preferences:', styles[style], paces[pace])
-    plan(prefs, null, read(join(kit, 'preferences.md')).replace('{style}', styles[style]).replace('{pace}', paces[pace]))
+  console.log(profile ? 'Private model allocation only:' : global ? 'Account-wide on this machine:' : 'Project only:', target)
+  if (!removing && !adopting) {
+    const preferences = join(personal, 'preferences.md')
+    if (existsSync(preferences)) console.log('Version 1 preferences kept but no longer active. Review before applying:', preferences)
+    const models = join(personal, 'models.md')
+    const existing = read(models)
+    const next = values.models ? read(draftPath(values.models)) : existing ?? defaultModels
+    check(next?.trim(), 'Expected a nonempty model allocation file.')
+    if (existing === next) console.log('KEEP private model allocation:', models)
+    backup(models, existing, next)
+    plan(models, existing, next)
   }
   if (profile) return finish()
   const receipt = join(personal, 'installs', hash(target) + '.json')
   const saved = read(receipt)
   const prior = saved === null ? null : JSON.parse(saved)
-  check(!prior || (prior.version === 1 && prior.codex && typeof prior.claude === 'boolean'), 'Invalid installation record.')
+  check(!prior || (prior.version === 1 && prior.codex && typeof prior.claude === 'boolean')
+    || (prior.version === 2 && Array.isArray(prior.providers)), 'Invalid installation record.')
   check(!adopting || saved === null, 'This location already has an installation record. Use update or uninstall.')
   check(prior || action === 'install' || adopting, 'No installation record for this location. Check the scope and path. For a shared checkout, preview adopt.')
-  check(!removing || !(values.claude || values.style || values.pace), 'Uninstall covers every provider in the selected scope.')
-  const both = !!(values.claude || prior?.claude)
-  const codexHome = providerHome('CODEX_HOME', '.codex', global)
+  check(!removing || !values.claude, 'Uninstall covers every provider in the selected scope.')
+  const installed = prior?.providers ?? (prior ? (prior.claude ? ['codex', 'claude'] : ['codex']) : [])
+  const requested = values.providers?.split(',') ?? (prior ? [] : ['codex'])
+  const providers = [...new Set([...installed, ...requested, ...(values.claude ? ['claude'] : [])])]
+  check(providers.length && providers.every(name => ['codex', 'claude'].includes(name) ||
+    (global && ['opencode', 'antigravity'].includes(name))), 'Expected providers: codex,claude,opencode,antigravity')
+  const both = providers.includes('claude')
+  const codexHome = providerHome('CODEX_HOME', '.codex', global && providers.includes('codex'))
   const claudeHome = providerHome('CLAUDE_CONFIG_DIR', '.claude', global && both)
   check(global || ![codexHome, claudeHome, join(home, '.agents'), join(home, '.codex'), join(home, '.claude')]
     .some(dir => inside(dir, target)), 'A provider directory is not a project. Select the project root instead.')
   const codex = global ? codexHome : target
   const claude = global ? claudeHome : join(target, '.claude')
-  const paths = { codex, skills: join(target, '.agents', 'skills'), ...(both && { claude }) }
-  check(!prior || prior.locations === hash(JSON.stringify(prior.claude ? paths : { codex, skills: paths.skills })),
-    'Provider directories changed. Restore the original locations first.')
+  const skills = join(target, '.agents', 'skills')
+  const locations = {
+    codex: [codex, skills],
+    claude: [global ? claude : target, join(claude, 'skills')],
+    antigravity: [join(home, '.gemini'), join(home, '.gemini', 'antigravity-cli', 'skills')]
+  }
+  if (providers.includes('opencode')) {
+    locations.opencode = [join(providerHome('XDG_CONFIG_HOME', '.config', true), 'opencode'), skills]
+  }
+  const fingerprint = names => hash(JSON.stringify(names.map(name => locations[name])))
+  if (prior) {
+    const expected = prior.version === 1 ? hash(JSON.stringify({ codex, skills, ...(prior.claude && { claude }) })) : fingerprint(installed)
+    check(prior.locations === expected, 'Provider directories changed. Restore the original locations first.')
+  }
   const source = values.from ? realpathSync.native(values.from) : kit
   if (adopting) {
     check(!inside(target, source), 'Use a trusted reference kit outside the project.')
@@ -301,23 +333,28 @@ function run() {
     console.log('Verify against:', source)
     console.log('Adopt matching core files for future updates and removal. Only the local installation record will be created.')
   }
-  const files = removing ? new Map() : bundle(source)
-  const record = { version: 1, locations: hash(JSON.stringify(paths)), claude: both }
+  const files = removing ? new Map() : bundle(source, adopting)
+  const record = { version: 2, locations: fingerprint(providers), providers }
   console.log('Installation record:', receipt)
   console.log('Commands on PATH (not a sign-in check):', ['git', 'codex', 'claude', 'gh'].map(n => n + ' ' + executable(n)).join(', '))
   if (!removing) {
     console.log('Personal browser (PATH only): aside', executable('aside'), '— browser and sign-in not verified. App testing uses T3 Preview.')
     console.log('Optional desktop driver (PATH only): cua-driver', executable('cua-driver'), '— not started or installed by JStack.')
   }
-  console.log('Providers:', both ? 'Codex + Claude Code' : 'Codex')
-  if (!removing) console.log('Kit: 20 skills per provider, plus supporting guides.')
+  console.log('Providers:', providers.join(', '))
+  if (!removing) console.log('Kit:', [...files.keys()].filter(name => name.endsWith('/SKILL.md')).length, 'skills plus supporting guides.')
 
-  function provider(key, doc, root) {
+  function folder(key, root, entries, validate, doc) {
     const old = prior?.[key]
-    const before = read(doc)
-    console.log(before === null ? 'No instructions at' : 'Found instructions at', doc)
-    const { after, section } = instructions(before, old?.section, removing, doc, source, adopting)
-    plan(doc, before, after)
+    let section
+    if (doc) {
+      const before = read(doc)
+      console.log(before === null ? 'No instructions at' : 'Found instructions at', doc)
+      const result = instructions(before, old?.section, removing, doc, source, adopting)
+      section = result.section
+      if (!removing) backup(doc, before, result.after)
+      plan(doc, before, result.after)
+    }
     const hashes = {}
     const directories = new Set(old?.directories)
     const directory = path => {
@@ -325,15 +362,15 @@ function run() {
       if (!existsSync(path)) directories.add(id)
       if (removing && directories.has(id)) cleanup.add(path)
     }
-    directory(dirname(doc))
+    if (doc) directory(dirname(doc))
     directory(dirname(root))
     directory(root)
-    for (const name of new Set([...files.keys(), ...Object.keys(old?.files ?? {})])) {
-      const path = join(root, safeName(name))
+    for (const name of new Set([...entries.keys(), ...Object.keys(old?.files ?? {})])) {
+      const path = join(root, validate(name))
       for (let dir = dirname(path); dir !== root; dir = dirname(dir)) directory(dir)
       const text = read(path)
       const priorHash = old?.files[name]
-      const next = files.get(name) ?? null
+      const next = entries.get(name) ?? null
       const matchesKit = text !== null && next !== null && digest(text) === digest(next)
       if (adopting) {
         check(matchesKit, `Cannot adopt: missing or different skill file: ${path}`)
@@ -367,13 +404,35 @@ function run() {
     record[key] = { section, files: hashes, directories: [...directories] }
   }
 
-  const override = join(codex, 'AGENTS.override.md')
-  const activeOverride = existsSync(override) && (!global || !!read(override).trim())
-  const doc = prior?.override ?? activeOverride
-  record.override = doc
-  check(removing || doc || !activeOverride, 'AGENTS.override.md now shadows the installation. Resolve the conflict before updating.')
-  provider('codex', doc ? override : join(codex, 'AGENTS.md'), paths.skills)
-  if (both) provider('anthropic', join(global ? claude : target, 'CLAUDE.md'), join(claude, 'skills'))
+  const roots = new Set()
+  for (const provider of providers) {
+    const [base, root] = locations[provider]
+    const key = provider === 'claude' ? 'anthropic' : provider
+    let doc = provider === 'claude' ? 'CLAUDE.md' : provider === 'antigravity' ? 'GEMINI.md' : 'AGENTS.md'
+    if (provider === 'codex') {
+      const override = join(base, 'AGENTS.override.md')
+      const active = existsSync(override) && (!global || !!read(override).trim())
+      record.override = prior?.override ?? active
+      check(removing || record.override || !active, 'AGENTS.override.md now shadows the installation. Resolve the conflict before updating.')
+      if (record.override) doc = 'AGENTS.override.md'
+    }
+    folder(key, root, roots.has(root) ? new Map() : files, safeName, join(base, doc))
+    roots.add(root)
+  }
+  if (global) {
+    const tools = new Map()
+    const allowed = ['agent-take/README.md', 'agent-take/agent-take.mjs', 'agent-take/agent-take.html',
+      'agent-take/agent-take-window.ps1', 'agent-take/agent-take.swift', 'set-secret/README.md', 'set-secret/set-secret.mjs']
+    if (!removing) for (const name of allowed) {
+      const data = read(join(kit, 'tools', name))
+      check(data, 'Missing tool file: ' + name)
+      tools.set(name, canonical(data))
+    }
+    folder('tools', join(personal, 'tools'), tools, name => {
+      check(allowed.includes(name), 'Unexpected tool file.')
+      return name
+    })
+  }
   if (values.start) {
     console.log('Project-owned files: visible to Git, kept on update and uninstall. Review the draft in T3 before applying.')
     projectStart(values.start, target, both, plan)

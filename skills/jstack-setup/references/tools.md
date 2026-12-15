@@ -2,21 +2,6 @@
 
 Start with the next task, not a shopping list. Describe each relevant capability as **usable**, **present but unverified** or **missing**. Explain what that means for the pilot. Confirm access in the same environment, project and agent that will do the work. A command name or a configured provider is not a successful test.
 
-## In Aside Browser
-
-Use the current Task, its Project instructions and approved folder. Try the
-[browser](../../jstack-browser/SKILL.md) before adding a connector. Use a
-small read-only example in the intended account. A Task can work without
-T3 Code, a coding agent, Node or a terminal. For desktop apps, check whether
-Aside Computer Use is already available and approved for that app.
-
-Keep reusable project decisions in the Project. Use Memory for relevant
-preferences only within the user's scope. Don't import browsing history
-or change sync settings for setup. If a service truly needs a connection,
-check Settings → Capabilities → MCPs first. Explain scope, cost, data
-access and removal before asking permission. If an action isn't available,
-say what you can still prove. The T3 tools below don't apply in Aside.
-
 ## In T3 Code
 
 Use the current T3 environment and `t3_environment_read` when available. Check the runtime's platform and architecture rather than guessing from the device displaying the chat. Use `t3_environment_links` only when the task involves another machine. A linked environment isn't permission to move data or run jobs there.
@@ -42,6 +27,21 @@ Shared project files can travel with version control. A fresh checkout does not 
 
 Use only the tools actually exposed in this thread. Follow the host's rules for delegation and device sessions. For a missing capability, keep useful work moving: a redacted CSV can test a dispatch rule without a carrier integration, and a storyboard needs no video editor. State which real-world check is still outstanding.
 
-Before adding a dependency, explain what it unlocks, what it can read or change, cost, startup behavior and how to remove it. Get approval for the specific change. For an MCP connection use `t3_mcp_server_update` in T3, project scope when possible. Do not edit individual provider configurations or duplicate an existing server. Use private sign-in, not a token in a chat or project file. Verify with the chosen provider; record only the non-sensitive setup facts the project needs.
+Before adding a new integration, explain what it unlocks, what it can read or change, cost, startup behavior and how to remove it. Get approval for the specific change. For an MCP connection use `t3_mcp_server_update` in T3, project scope when possible. Do not edit individual provider configurations or duplicate an existing server. Use private sign-in, not a token in a chat or project file. Verify with the chosen provider; record only the non-sensitive setup facts the project needs.
+
+## In Aside Browser
+
+Use the current Task, its Project instructions and approved folder. Try the
+[browser](../../jstack-browser/SKILL.md) before adding a connector. Use a
+small read-only example in the intended account. A Task can work without
+T3 Code, a coding agent, Node or a terminal. For desktop apps, check whether
+Aside Computer Use is already available and approved for that app.
+
+Keep reusable project decisions in the Project. Use Memory for relevant
+preferences only within the user's scope. Don't import browsing history
+or change sync settings for setup. If a service truly needs a connection,
+check Settings → Capabilities → MCPs first. Explain scope, cost, data
+access and removal before asking permission. If an action isn't available,
+say what you can still prove. The T3 tools above don't apply in Aside.
 
 No additional driver, subscription, repository host, analytics service or MCP server is part of the base installation.

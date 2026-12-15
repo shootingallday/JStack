@@ -1,43 +1,43 @@
 ---
 name: jstack-visuals
-description: "Use to show a diagram, chart, mockup or interactive explanation, or when a visual comparison would make a decision clearer. Not a request to redesign the product."
+description: "Use when a visual would help explain, compare, explore or demonstrate something, or when I request one."
 ---
 
-# Make the decision visible
+# Visuals
 
-Start with the question the reader should be able to answer. Choose the
-smallest view that answers it. A single important number may need only a
-sentence. For a visual:
+Show me when it helps, from discovery through implementation. Choose
+the format that best communicates the point, from a sketch to a small
+interactive app. Delegates bring evidence back to the main thread for
+presentation.
 
-| Question | Useful view | Check |
-| --- | --- | --- |
-| Where does the request fail? | Short flow with the broken step marked | Include the failure path, not only the happy path. |
-| Which option costs less? | Aligned bars, or a table for exact values | Same time period and workload; show fixed costs. |
-| Does the fix help? | Matched captures or a before/after plot | Same inputs, viewport, scale and starting state. |
-| When would the answer change? | Adjustable assumptions with a visible break-even point | Test both ends and the switch point independently. |
+T3 places visuals above the written response. Design them to make sense
+on their own, before I've read anything else. Establish the context,
+what I'm looking at and why it matters. Don't combine unrelated findings
+into one visual.
 
-T3 shows inline visuals before the written reply. Read each one without
-the surrounding text. Can the reader tell what it shows, why it matters
-and what choice it informs? For example, “Friday orders exceed packing
-capacity” explains more than “Weekly totals.” Keep unrelated findings in
-separate views or plain text.
+When interaction would help me understand something better than a static
+visual, let me explore it. Make the default view useful without
+requiring interaction.
 
-Show the main result without a click, hover or adjustment. Add controls
-when exploring an assumption or comparing cases teaches the reader more
-than a static view. Keep the starting assumptions visible.
+When a decision depends on assumptions, let me change them, compare
+alternatives and see the consequences.
 
-Put names, units and time ranges next to the values. Start magnitude bars
-at zero. Mark missing observations as missing.
-Separate real measurements from forecasts and sample values, and say where
-the data came from. Never pass off a mockup as a working product.
+Give the important information prominence. Use clear labels, accurate
+proportions and enough contrast. Distinguish measured data from estimates
+and illustrative examples. Make sources and assumptions clear.
 
-In T3 Code, when supported, use a self-contained inline view. Check
-`html_preview` before `html_render`; inspect narrow layouts, light and dark
-themes, long labels and any interactive controls. Provide keyboard access
-and a text or shape cue alongside color. Keep private inputs out of network
-requests and hidden page data. An inline view needs no public hosting.
+Use T3's inline HTML. Adapt to the available width and theme. Inspect
+the rendered result with `html_preview`, check the information and try
+the interactions that matter. Fix problems before using `html_render`.
+Explain what the visual means without repeating its contents.
 
-Without rendering tools, use a labeled text diagram or compact table directly
-in the reply. For a requested file, open the actual export and check dimensions,
-legibility and cropping. Finish with the conclusion and what could change it.
-Save a reusable template only on request, replacing real records with examples.
+Keep private inputs out of network requests and hidden page data.
+Without rendering tools, use a labeled diagram or table in the reply.
+For a requested file, check the actual export for legibility and cropping.
+
+## Saved visuals
+
+Adapt saved designs from the project when they fit the question.
+Only save one when I explicitly ask. Put the reusable design in the
+project with sample data instead of private details. Add a line to
+the project's index explaining when to use it.

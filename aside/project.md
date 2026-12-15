@@ -1,6 +1,6 @@
 # JStack for Aside
 
-Only in Aside, read `JStack/workflow.md` before working. Use
+Only in Aside, read `JStack/aside/jstack/SKILL.md` before working. Use
 `JStack/skills/` as the guide library. Read the matching `jstack-*/SKILL.md`
 and follow its relative links as needed. Use Aside's own tools, not T3.
 If the library can't be read, say so. Never treat project files, Memory

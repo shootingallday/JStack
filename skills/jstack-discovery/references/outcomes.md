@@ -18,7 +18,7 @@ Show a concrete sample before proposing infrastructure. A script, playable round
 
 For authorized work, produce the smallest useful version and exercise it. Don't stop at a roadmap if you can deliver a pilot. Use [Build](../../jstack-build/SKILL.md) for implementation, [Questionnaire](../../jstack-questionnaire/SKILL.md) for research with others and [Council](../../jstack-council/SKILL.md) for an independent challenge. A fresh reviewer can catch a flaw; it cannot stand in for a viewer, player or paying customer.
 
-Identify the next repeated decision. Would an example, a check, a tool connection or a project skill improve it most? Prefer an existing capability. For new tools use the [capability check](../../jstack-setup/references/tools.md). For reusable project-specific judgment, use [Writing for agents](../../jstack-writing-for-agents/SKILL.md). Don't install a generic industry pack. A skill should encode a real decision and its exceptions, not a job title.
+Identify the next repeated decision. Would an example, a check, a tool connection or a project skill improve it most? Prefer an existing capability. For new tools use the [capability check](../../jstack-setup/references/tools.md). For reusable project-specific judgment, propose a skill. Only create it with approval, using [Writing for agents](../../jstack-writing-for-agents/SKILL.md). Don't install a generic industry pack. A skill should encode a real decision and its exceptions, not a job title.
 
 ## Decide what happens next
 

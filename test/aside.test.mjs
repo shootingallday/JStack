@@ -51,7 +51,7 @@ test('the Aside download opens as one Project and its standalone skill travels a
   assert.equal(read(join(project, 'AGENTS.md')), read(join(source, 'aside', 'project.md')))
   assert.equal(read(join(library, 'workflow.md')), read(join(source, 'workflow.md')))
   const guides = join(library, 'skills')
-  assert.equal(readdirSync(guides).length, 20)
+  assert.equal(readdirSync(guides).length, 21)
   for (const name of readdirSync(guides)) {
     const entry = join(name, 'SKILL.md')
     assert.equal(read(join(guides, entry)), read(join(source, 'skills', entry)))

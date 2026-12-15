@@ -19,7 +19,7 @@ function fixture(t) {
   const project = join(root, 'new app')
   const kit = join(root, 'kit')
   for (const dir of [home, project, kit]) mkdirSync(dir)
-  for (const file of ['workflow.md', 'preferences.md', 'jstack.mjs', 'skills']) {
+  for (const file of ['workflow.md', 'tools', 'jstack.mjs', 'skills']) {
     cpSync(join(source, file), join(kit, file), { recursive: true })
   }
   const env = { HOME: home, USERPROFILE: home, SystemRoot: process.env.SystemRoot, PATH: kit }
@@ -39,7 +39,7 @@ function fixture(t) {
     assert.match(output, /Applied\./)
     return output
   }
-  return { home, project, kit, env, run, preview, apply, prefs: join(home, '.jstack', 'preferences.md') }
+  return { home, project, kit, env, run, preview, apply, models: join(home, '.jstack', 'models.md') }
 }
 
 const local = ['--project', '.']
@@ -48,8 +48,8 @@ function starter() {
   return JSON.parse(read(join(source, 'START.md')).match(/\x60{3}json\r?\n([\s\S]*?)\x60{3}/)[1])
 }
 
-test('the published starter creates an independent brief and skills, not private preferences', t => {
-  const { project, kit, prefs, apply, preview, run } = fixture(t)
+test('the published starter creates an independent brief and skills, not private model allocation', t => {
+  const { project, kit, models, apply, preview, run } = fixture(t)
   const file = join(kit, 'project draft.json')
   const draft = starter()
   write(file, JSON.stringify(draft))
@@ -57,7 +57,7 @@ test('the published starter creates an independent brief and skills, not private
   const output = preview(...args)
   const token = output.match(/--apply (\w+)/)[1]
   assert.deepEqual(readdirSync(project), [])
-  assert.ok(!existsSync(prefs))
+  assert.ok(!existsSync(models))
   draft.pilot = 'Late scan → verify with dispatch.'
   write(file, '\uFEFF' + JSON.stringify(draft))
   assert.match(run(...args, '--apply', token).stderr, /Plan changed/)
@@ -67,7 +67,7 @@ test('the published starter creates an independent brief and skills, not private
   const skills = ['.agents', '.claude'].map(dir => join(project, dir, 'skills', draft.skill.name, 'SKILL.md'))
   for (const part of [draft.pilot, draft.outcome, draft.evidence, draft.skill.name]) {
     assert.ok(read(doc).includes(part))
-    assert.ok(!read(prefs).includes(part))
+    assert.ok(!read(models).includes(part))
     assert.ok(!read(join(project, 'AGENTS.md')).includes(part))
   }
   assert.equal(read(skills[0]), read(skills[1]))
@@ -124,14 +124,16 @@ test('a second machine can personalize a shared checkout without taking ownershi
   const sharedDoc = join(second.project, 'AGENTS.md')
   const before = read(sharedDoc)
   assert.match(second.run('install', ...local).stderr, /Unowned/)
-  assert.match(second.preview('profile'), /Private preferences only/)
+  assert.match(second.preview('models'), /Private model allocation only/)
   assert.deepEqual(readdirSync(second.home), [])
-  second.apply('profile', '--style', 'brief')
-  assert.notEqual(read(second.prefs), read(original.prefs))
+  const choices = join(second.kit, 'routes.md')
+  write(choices, 'Reviewer: independent session using provider B')
+  second.apply('models', '--models', choices)
+  assert.notEqual(read(second.models), read(original.models))
   assert.deepEqual(readdirSync(second.home), ['.jstack'])
-  assert.deepEqual(readdirSync(join(second.home, '.jstack')), ['preferences.md'])
+  assert.deepEqual(readdirSync(join(second.home, '.jstack')), ['models.md'])
   assert.equal(read(sharedDoc), before)
-  assert.match(second.preview('profile'), /No changes/)
+  assert.match(second.preview('models'), /No changes/)
   assert.match(second.run('uninstall', ...local).stderr, /No installation record/)
 })
 
@@ -155,7 +157,7 @@ test('maintain a merged T3 worktree from a different machine using its original 
   assert.deepEqual(readdirSync(second.home), [])
   second.apply(...from)
   assert.equal(read(doc), before)
-  assert.ok(!existsSync(second.prefs))
+  assert.ok(!existsSync(second.models))
   assert.match(second.run(...from).stderr, /already has/)
   second.apply('update', ...local)
   assert.match(read(doc), /New release/)
@@ -204,7 +206,7 @@ test('setup detects Aside and Cua Driver without running them or claiming accoun
 
 function checkSkills(root) {
   const names = readdirSync(root).filter(name => name.startsWith('jstack-'))
-  assert.equal(names.length, 20)
+  assert.equal(names.length, 21)
   for (const name of names) {
     const file = join(root, name, 'SKILL.md')
     const header = read(file).replaceAll('\r\n', '\n').split('\n')
@@ -234,22 +236,24 @@ test('preview is read-only and approval is specific to the current files and sco
 })
 
 test('Codex alone, then Claude, with private choices and real kit updates', t => {
-  const { home, project, kit, prefs, preview, apply } = fixture(t)
+  const { home, project, kit, models, preview, apply } = fixture(t)
   const doc = join(project, 'AGENTS.md')
   const skills = join(project, '.agents', 'skills')
   const original = '\uFEFFExisting\r\nRules without a final newline'
   write(doc, original)
   write(join(project, 'CLAUDE.md'), 'Previous Claude rules\n')
-  apply('install', ...local, '--style', 'brief', '--pace', 'confirm')
-  assert.match(read(prefs), /wait for my agreement/)
-  assert.ok(!read(doc).includes('wait for my agreement'))
+  const choices = join(kit, 'routes.md')
+  write(choices, 'Use secret-free local choices: test builder')
+  apply('install', ...local, '--models', choices)
+  assert.match(read(models), /test builder/)
+  assert.ok(!read(doc).includes('test builder'))
   assert.ok(!read(doc).includes(home))
   assert.ok(!existsSync(join(home, '.codex')))
   assert.ok(!existsSync(join(project, '.claude')))
   assert.equal(read(join(project, 'CLAUDE.md')), 'Previous Claude rules\n')
   checkSkills(skills)
   assert.match(preview('update', ...local), /No changes/)
-  appendFileSync(prefs, '\nPrivate preference')
+  appendFileSync(models, '\nPrivate preference')
   appendFileSync(doc, 'New team rule')
   const modified = join(skills, 'jstack-build', 'SKILL.md')
   appendFileSync(modified, '\nLocal build note')
@@ -262,19 +266,19 @@ test('Codex alone, then Claude, with private choices and real kit updates', t =>
   assert.match(read(join(skills, 'jstack-perf', 'SKILL.md')), /New release/)
   assert.match(read(doc), /Improved default/)
   assert.ok(read(doc).endsWith('New team rule'))
-  assert.match(read(prefs), /Private preference/)
+  assert.match(read(models), /Private preference/)
   assert.match(preview('update', ...local), /No changes/)
   const output = apply('uninstall', ...local)
   const backup = output.match(/SAVE local edit before removal: (.+)/)[1]
   assert.equal(read(backup), originalEdit)
   assert.equal(read(doc), original + '\r\nNew team rule')
   assert.equal(read(join(project, 'CLAUDE.md')), 'Previous Claude rules\n')
-  assert.match(read(prefs), /Private preference/)
+  assert.match(read(models), /Private preference/)
   assert.deepEqual(readdirSync(project).sort(), ['AGENTS.md', 'CLAUDE.md'])
 })
 
 test('account install respects overrides, other skills and provider settings', t => {
-  const { home, project, apply, prefs } = fixture(t)
+  const { home, project, apply, models } = fixture(t)
   const codex = join(home, '.codex')
   const claude = join(home, '.claude')
   const unrelated = join(home, '.agents', 'skills', 'custom', 'SKILL.md')
@@ -289,7 +293,7 @@ test('account install respects overrides, other skills and provider settings', t
   assert.deepEqual(readdirSync(project), [])
   apply('uninstall', '--global')
   assert.equal(read(override), 'Active override')
-  assert.ok(existsSync(prefs))
+  assert.ok(existsSync(models))
   for (const file of existing) assert.equal(read(file), 'Untouched')
   assert.deepEqual(readdirSync(claude), ['settings.json'])
 })
@@ -406,3 +410,74 @@ if (process.platform === 'win32') {
     assert.equal(read(file), 'Keep this')
   })
 }
+
+test('a T3 host can install only the selected instruction targets, back up rules and add others later', t => {
+  const { home, project, apply, preview, models, run, kit, env } = fixture(t)
+  env.XDG_CONFIG_HOME = 'relative-path'
+  const rules = join(home, '.claude', 'CLAUDE.md')
+  const localTools = join(home, '.jstack', 'tools')
+  write(rules, 'My existing instructions')
+  const args = ['install', '--global', '--providers', 'claude']
+  const plan = preview(...args)
+  const backup = plan.match(/Backup: (.+)/)[1]
+  assert.equal(existsSync(backup), false)
+  apply(...args)
+  assert.equal(read(backup), 'My existing instructions')
+  assert.match(read(rules), /JStack defaults/)
+  assert.ok(!existsSync(join(home, '.codex')))
+  checkSkills(join(home, '.claude', 'skills'))
+  for (const name of ['agent-take', 'set-secret']) {
+    const file = join(name, name + '.mjs')
+    assert.equal(read(join(localTools, file)), read(join(kit, 'tools', file)))
+  }
+  assert.match(read(models), /Fallbacks: none/)
+  assert.match(run('update', '--global', '--providers', 'opencode').stderr, /absolute XDG_CONFIG_HOME/)
+  assert.ok(!existsSync(join(home, '.config', 'opencode')))
+  delete env.XDG_CONFIG_HOME
+  apply('update', '--global', '--providers', 'opencode,codex,antigravity')
+  checkSkills(join(home, '.agents', 'skills'))
+  checkSkills(join(home, '.gemini', 'antigravity-cli', 'skills'))
+  assert.match(read(join(home, '.config', 'opencode', 'AGENTS.md')), /JStack defaults/)
+  assert.match(read(join(home, '.gemini', 'GEMINI.md')), /JStack defaults/)
+  assert.match(preview('update', '--global'), /No changes/)
+  assert.match(run('update', '--global', '--providers', 'missing').stderr, /Expected providers/)
+  apply('uninstall', '--global')
+  assert.equal(read(rules), 'My existing instructions')
+  assert.equal(existsSync(localTools), false)
+  assert.deepEqual(readdirSync(project), [])
+  assert.ok(existsSync(models))
+})
+
+test('previous approval preferences are flagged before installation without copying them into the workflow', t => {
+  const { home, preview, apply } = fixture(t)
+  const preferences = join(home, '.jstack', 'preferences.md')
+  const original = 'Confirm each edit with me first.'
+  write(preferences, original)
+  const plan = preview('install', '--global')
+  assert.match(plan, /preferences kept but no longer active/)
+  assert.ok(!plan.includes(original))
+  apply('install', '--global')
+  assert.equal(read(preferences), original)
+  assert.ok(!read(join(home, '.codex', 'AGENTS.md')).includes(original))
+})
+
+test('routing approval covers the exact draft and does not share model choices with the project', t => {
+  const { home, project, kit, run, preview, apply, models } = fixture(t)
+  const file = join(kit, 'allocation.md')
+  write(file, 'Reviewer: private-seat-a')
+  const args = ['install', '--global', '--models', file]
+  const plan = preview(...args)
+  const token = plan.match(/--apply (\w+)/)[1]
+  assert.doesNotMatch(plan, /private-seat-a/)
+  write(file, 'Reviewer: private-seat-b')
+  assert.match(run(...args, '--apply', token).stderr, /Plan changed/)
+  assert.deepEqual(readdirSync(home), [])
+  apply(...args)
+  assert.equal(read(models), 'Reviewer: private-seat-b')
+  assert.doesNotMatch(read(join(home, '.codex', 'AGENTS.md')), /private-seat-b/)
+  assert.deepEqual(readdirSync(project), [])
+  write(file, 'Reviewer: private-seat-c')
+  const out = apply('models', '--models', file)
+  assert.equal(read(out.match(/Backup: (.+)/)[1]), 'Reviewer: private-seat-b')
+  assert.equal(read(models), 'Reviewer: private-seat-c')
+})

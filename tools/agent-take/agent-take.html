@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take · Review</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:14px system-ui,sans-serif;color:var(--foreground,#f0f3fa);--mint:#80e4cd}
+body{max-width:1240px;margin:auto}
+body:not(:has(video[src^="data:"])){background:#0d0f13;padding:clamp(10px,3vw,36px)}
+.stage{position:relative;overflow:hidden;border-radius:12px;background:black;isolation:isolate;container-type:inline-size}
+video{width:100%;display:block;cursor:pointer}
+.guide{position:absolute;inset:0;pointer-events:none}
+#box{position:absolute;outline:clamp(2px,.35cqw,5px) solid #ffdf63;border-radius:6px;box-shadow:0 0 0 4px #0004}
+#box.spotlight{box-shadow:0 0 0 8000px #070b138c}
+#box.arrow:after{content:'➜';color:#ffdf63;position:absolute;font-size:6cqw;line-height:1;right:calc(100% + 1cqw);top:50%;transform:translateY(-50%);text-shadow:0 2px 6px #000}
+#box.reverse:after{left:calc(100% + 1cqw);right:auto;transform:translateY(-50%) rotate(180deg)}
+#caption{position:absolute;left:50%;transform:translateX(-50%);max-width:88%;width:max-content;bottom:5%;background:#10141af5;color:white;border:1px solid #ffffff37;font-size:clamp(12px,2.05cqw,25px);padding:.55em 1em;border-radius:10px;overflow-wrap:anywhere;text-align:center}
+[hidden]{display:none!important}
+button,input{cursor:pointer}
+button{font:inherit;border:0;border-radius:7px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ring,#569bdc);outline-offset:2px}
+.controls,.modes{display:flex;align-items:center}
+.controls{gap:12px;margin-top:10px;flex-wrap:wrap}
+#play{background:var(--mint);color:#0d2020;display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#play:hover{background:#a9f3e1}
+#seek{flex:1;min-width:80px;height:32px;margin:0;appearance:none;background:transparent}
+#seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--mint) var(--progress),#596371 var(--progress))}
+#seek::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:var(--mint);margin-top:-4px}
+#seek::-moz-range-progress{background:var(--mint)}
+output{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted-foreground,#b7c2cf)}
+.modes{background:#191c23;padding:3px;gap:2px;border-radius:10px}
+.modes button{font-size:13px;color:#b5c0d2;background:none;padding:7px 10px}
+.modes button:hover{color:white}
+.modes button[aria-pressed=true]{background:#353b48;color:white}
+#warning{color:var(--warning,#ffd684);font-size:13px}
+#warning:empty{display:none}
+@media(max-width:520px){.modes{width:100%}.modes button{flex:1}}
+</style>
+<div class="stage">
+<video src="VIDEO_SOURCE" playsinline muted preload="auto"></video>
+<div class="guide" hidden><div id="box"></div><div id="caption"></div></div>
+</div>
+<div class="controls">
+<button id="play" aria-label="Play"><svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 2 18 10 5 18Z"/></svg></button>
+<input type="range" id="seek" aria-label="Video position" min="0" step="0.001" value="0">
+<output></output>
+<nav class="modes" aria-label="Annotation mode" hidden><button aria-pressed="true">Clean</button><button aria-pressed="false">Guided</button><button aria-pressed="false">Explained</button></nav>
+</div>
+<p id="warning" role="status"></p>
+<script>
+const report=REPORT_JSON
+const {marks,seconds,width,height,fps}=report
+const $=selector=>document.querySelector(selector)
+const video=$('video'),seek=$('#seek'),play=$('#play'),guide=$('.guide'),box=$('#box'),caption=$('#caption')
+const stamp=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')
+let mode='Clean'
+video.style.aspectRatio=width+'/'+height
+video.title=width+' × '+height+' / '+fps+' fps'
+$('#warning').textContent=report.warnings.join(' · ')
+seek.max=seconds
+$('.modes').hidden=!marks.length
+const modes=document.querySelectorAll('.modes button')
+modes[1].hidden=!marks.some(m=>m.box)
+modes.forEach(item=>item.onclick=()=>{
+ mode=item.textContent
+ modes.forEach(b=>b.setAttribute('aria-pressed',String(item===b)))
+ draw()
+})
+function draw(){
+ const t=video.currentTime
+ seek.value=t
+ seek.style.setProperty('--progress',t/seconds*100+'%')
+ $('output').textContent=stamp(t)+' / '+stamp(seconds)
+ const m=marks.findLast(m=>m.at<=t+.0001)
+ guide.hidden=mode==='Clean'||!m||t>=m.at+m.duration
+ if(guide.hidden)return
+ box.hidden=!m.box
+ if(m.box){
+   const [x,y,w,h]=m.box
+   Object.assign(box.style,{left:x/width*100+'%',top:y/height*100+'%',width:w/width*100+'%',height:h/height*100+'%'})
+   box.className=(m.style||'box')+(x<width*.1?' reverse':'')
+ }
+ caption.hidden=mode!=='Explained'
+ caption.textContent=m.text||m.title
+ const above=m.box && m.box[1]+m.box[3]>height*.72
+ caption.style.top=above?'5%':'auto'
+ caption.style.bottom=above?'auto':'5%'
+}
+function step(delta){
+ video.pause()
+ video.currentTime=Math.max(0,Math.min(seconds-.5/fps,video.currentTime+delta/fps))
+}
+function toggle(){
+ if(video.paused)video.play().catch(e=>$('#warning').textContent=e.message)
+ else video.pause()
+}
+let frame
+function tick(){draw();frame=requestAnimationFrame(tick)}
+function updatePlayback(){
+ cancelAnimationFrame(frame)
+ play.setAttribute('aria-label',video.paused?'Play':'Pause')
+ $('#play path').setAttribute('d',video.paused?'M5 2 18 10 5 18Z':'M4 3H8V17H4Z M12 3H16V17H12Z')
+ if(video.paused)draw()
+ else tick()
+}
+video.onplay=video.onpause=updatePlayback
+video.onseeked=draw
+video.onerror=()=>$('#warning').textContent='Cannot play clean.mp4. Open this review next to its video in a browser.'
+video.onclick=play.onclick=toggle
+seek.oninput=()=>{video.currentTime=Number(seek.value);draw()}
+document.onkeydown=e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return
+ if(e.key===' '){e.preventDefault();toggle()}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}
+}
+draw()
+</script>
+</html>

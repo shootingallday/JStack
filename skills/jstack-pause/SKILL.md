@@ -1,46 +1,60 @@
 ---
 name: jstack-pause
-description: "Use when asked to pause, cancel or transfer work, stop a running job or give the user their computer back. Not for implementing a pause button."
+description: "Use when I want work paused, stopped, cancelled or moved, or need a machine back."
 ---
 
-# Stop work without losing progress
+# Pause
 
-Stop starting new work immediately. If controlling the desktop, release it
-first. Interpret scope from the request: “pause this” means the current task
-and its workers. “I need this PC back” also covers other agent jobs on this
-computer. Check the relevant threads, including child tasks. Don't stop
-unrelated apps, shared services or the agent host.
+Follow my intent. "Hold on" is often conversational. "Full stop" means
+keep working to a ready, unmerged PR with auto-merge off.
 
-1. Prevent new runs. Check queued work, automatic restarts, schedules and
-   pull request watches tied to the task. Suspend only the matching triggers.
-   In Aside, check linked Routines separately from the current run. Pause
-   only those in scope and verify their status. Don't delete the Task.
-   Record what will need restoring. Don't let a late result restart a pause.
-2. Stop workers through their owner. In T3 Code, use `task_cancel` with the
-   delegate's task ID when available. For a separate top-level thread in
-   scope use its own stop control. Check for [remaining jobs](jobs.md),
-   including servers started by tests. If a write is already in progress,
-   prefer a safe cancellation point over leaving data half written.
-3. Verify the final state. A cancellation request isn't proof of exit. Check
-   for active workers, occupied ports and pending outside actions. Report
-   what is still running or beyond your control, especially a submitted
-   deployment that may continue without the local client.
+## Pause work
 
-Leave a short checkpoint in the thread: what changed, where the edits are,
-what was verified, any uncertain operation and the next safe step. Preserve
-uncommitted work and evidence. Stopping doesn't authorize discarding changes,
-publishing a branch or rolling back a completed action.
+Pause the requested work and its delegates wherever they run. A plain
+pause covers this assignment. "Pause everything" covers all active agent
+work across projects and machines. A narrower request affects only the
+named work or machines.
 
-## Resume or move
+Prevent queued work, watches, schedules and completion notifications
+from restarting paused work. Resume only when I ask or at a time or
+condition I specify. Cancellation doesn't mean deleting progress.
 
-Resume a pause only on the user's signal or the condition they specified.
-Cancellation ends the assignment. If asked to move, give the destination one
-owner and confirm the source has stopped. In T3, use thread handoff if available,
-including the checkpoint. Follow its instructions for ending the source turn.
-A proposed transfer is not confirmation that work resumed.
+## Free a machine or move work
 
-On arrival, compare the revision and pending edits against the checkpoint
-before running anything. Check that the needed tools and data are present;
-don't transfer private credentials. Restart comparisons from a new baseline
-if the machine changed. With no suitable destination, leave the work paused
-and state what is needed. Never restart on a computer the user reclaimed.
+"I need my PC" or "move off the PC" means clear all agent work from
+that machine across threads and projects. Keep it off until I give
+the machine back. Continue the work elsewhere, not on the freed machine.
+
+Move only the requested work when I narrow the scope. Use the destination
+I name, otherwise choose a suitable machine by capability and load.
+If all suitable machines are busy, queue the work elsewhere or schedule
+a capacity check there with `schedule_task`. Resume when capacity allows.
+Keep one owner for each restart so work runs once, without my involvement.
+
+With no other machine available, keep the work pending and tell me.
+Confirm paid use before moving work to paid capacity.
+
+Stop the source jobs before restarting them. When a benchmark moves,
+rerun the baseline and alternatives one at a time on the destination.
+If the task requires the original hardware, keep that part pending
+and continue what can move.
+
+For "move this to the Mac", move the conversation too. Use T3's
+`t3_thread_handoff` with the remaining work after stopping the source
+processes. A proposed handoff isn't a completed move.
+
+## Preserve and verify
+
+Use T3's controls for threads and delegates. Identify [agent jobs](HEAVY-JOBS.md)
+before stopping their owners and check for leftovers afterward. Protect
+my apps, essential services and work outside the request.
+
+Preserve edits and evidence. When a pause or transfer needs a checkpoint,
+leave a concise comment on the existing GitHub issue: what's proven,
+where the work is, what's blocked and what to do next. Keep private
+details in the handoff. Commit or push when needed for a reliable handoff,
+not for every interruption. If a push fails, keep the local work and say
+where it is.
+
+Verify what stopped and where each moved task is running or queued.
+Report anything still running, unconfirmed or blocked in the main thread.

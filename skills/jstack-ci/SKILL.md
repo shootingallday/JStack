@@ -1,18 +1,39 @@
 ---
 name: jstack-ci
-description: "Set up automated checks when requested, or repair slow, flaky, costly or incomplete continuous integration (CI), including GitHub Actions. Do not add CI to routine builds."
+description: "Use when asked to set up CI or GitHub Actions, or when improving existing workflows that are slow, costly, unreliable or missing regressions."
 ---
 
-# Make failures worth acting on
+# CI
 
-Identify a change that should have been stopped and the earliest point that could have caught it. Map local tests, pull request checks, merge requirements and release checks. If a regression slipped through, distinguish a missing test from a test that never ran or whose failure was ignored.
+Protect the project from meaningful regressions. Make failures visible
+soon enough for agents to act on them without routinely waiting on CI.
 
-Keep the simplest set of checks that protects the real release path. Make the failing command and useful error easy to find and reproduce locally. Use the project's locked dependencies and supported runtimes. A narrower selection is useful only if a change to a shared dependency, configuration or generator still runs every affected check.
+Explain continuous integration (CI) to everyone: it runs checks
+automatically on changes and reports failures before they reach users.
+Recommend an inexpensive setup when useful. Enable CI only with my
+approval. Confirm any paid use with me first.
 
-Treat code under review as untrusted. Use minimal job permissions, keep secrets and privileged runners away from untrusted builds, and separate verification from publishing. Check what a workflow change will trigger before pushing. Avoid printing credentials or uploading private fixtures in failure reports.
+Use available, trusted runners. Keep secrets and privileged runners away
+from untrusted builds. Queue pressure changes where checks run, not what
+they cover. Keep style checks advisory. Never weaken, skip or silence
+a failing check to pass.
 
-For speed, measure queue time, setup, execution and the wait until the first useful error. Parallelize independent jobs within capacity. Key caches on relevant inputs, including platform and tool versions. Bound stuck jobs. Cancel obsolete branch checks only where interruption is safe, never halfway through a release. For larger changes use [performance measurement](../jstack-perf/SKILL.md).
+Choose checks around what could realistically break and the consequences
+of missing it. Account for what local checks, merge checks and deployment
+already cover. Replace an ineffective workflow when that's simpler than
+patching it.
 
-Reproduce an intermittent failure before adding retries. Check test order, clocks, shared state, service readiness and runner differences. Keep the first failure visible. A green rerun alone does not identify the cause.
+Optimize both time to useful feedback and total time. Measure where time
+and money go, including queueing and setup. Run independent checks in
+parallel when worthwhile, cancel superseded PR runs and bound stuck jobs.
+Reuse results only when the inputs and conditions that matter still match.
 
-Prove the check accepts a good revision and rejects a representative defect in a throwaway copy. Remove the deliberate defect. Verify triggers, selected jobs and required outcomes on the actual CI service when authorized. If only local validation was possible, identify the unverified remote behavior. Finish implementation through [build](../jstack-build/SKILL.md).
+Prove working code passes and representative failures get caught in
+isolation. When selecting checks by what changed, verify affected work
+still gets tested. Validate the workflow on real CI runs.
+
+When a regression slips through, find out why. Improve the protection
+where worthwhile rather than automatically adding another test.
+
+Use [Perf](../jstack-perf/SKILL.md) for substantial performance work and
+[Build](../jstack-build/SKILL.md) for implementation and delivery.
